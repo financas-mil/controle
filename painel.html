@@ -12,14 +12,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
     <script>
-        if (window.pdfjsLib) {
-            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        }
         (function() {
             if (localStorage.getItem('financas_mil_tema') === 'light') {
                 document.documentElement.setAttribute('data-theme', 'light');
@@ -78,7 +73,27 @@
             min-height: 100vh;
         }
 
-        /* Logo idêntica às capturas */
+        .ico {
+            width: 18px;
+            height: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .ico svg {
+            width: 100%;
+            height: 100%;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .ico-sm { width: 14px; height: 14px; }
+        .ico-lg { width: 20px; height: 20px; }
+
+        /* Logo */
         .brand-box { display: flex; align-items: center; gap: 12px; user-select: none; }
         .brand-logo-wrap {
             width: 44px; height: 44px; border-radius: 13px;
@@ -89,7 +104,7 @@
         .brand-logo-inner {
             width: 100%; height: 100%; border-radius: 11.5px;
             background: #07162e; display: flex; align-items: center; justify-content: center;
-            color: #22d3ee; font-size: 19px;
+            color: #22d3ee;
         }
         .brand-name { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; display: inline-flex; align-items: center; gap: 7px; }
         .badge-mil {
@@ -106,7 +121,7 @@
         }
         aside.oculto { transform: translateX(-100%); }
         .sidebar-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding: 0 4px; }
-        .btn-collapse { background: none; border: none; color: var(--text-secondary); font-size: 16px; cursor: pointer; padding: 6px; }
+        .btn-collapse { background: none; border: none; color: var(--text-secondary); cursor: pointer; padding: 6px; display: inline-flex; align-items: center; }
         .btn-collapse:hover { color: var(--azul-claro); }
 
         .sidebar-scroll { flex: 1; overflow-y: auto; padding-right: 4px; }
@@ -142,7 +157,6 @@
             display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 13px;
             color: var(--text-secondary); font-weight: 600; font-size: 14px; cursor: pointer; margin-bottom: 3px;
         }
-        .nav-item i { width: 18px; text-align: center; }
         .nav-item:hover { background: var(--surface-soft); color: var(--text-main); }
         .nav-item.active {
             background: linear-gradient(90deg, rgba(6, 182, 212, 0.18) 0%, rgba(59, 130, 246, 0.08) 100%);
@@ -174,7 +188,7 @@
 
         .topbar-left { display: flex; align-items: center; gap: 12px; }
         .topbar-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
-        .btn-mobile-menu { display: none; background: var(--surface-soft); border: 1px solid var(--border-subtle); color: var(--text-main); width: 38px; height: 38px; border-radius: 10px; cursor: pointer; }
+        .btn-mobile-menu { display: none; background: var(--surface-soft); border: 1px solid var(--border-subtle); color: var(--text-main); width: 38px; height: 38px; border-radius: 10px; cursor: pointer; align-items: center; justify-content: center; }
 
         .topbar-right { display: flex; align-items: center; gap: 10px; }
         .pill-btn, .pill-info, .pill-month {
@@ -183,7 +197,7 @@
             display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; white-space: nowrap;
         }
         .pill-btn { width: 38px; padding: 0; justify-content: center; color: var(--azul-claro); cursor: pointer; }
-        .pill-month i { color: var(--azul-claro); cursor: pointer; }
+        .pill-month button { background: none; border: none; color: var(--azul-claro); cursor: pointer; display: inline-flex; align-items: center; }
 
         .avatar-wrap { position: relative; }
         .avatar-cc {
@@ -191,7 +205,7 @@
             background: linear-gradient(135deg, #0ea5e9, #6366f1);
             border: 2px solid #22d3ee; color: #ffffff; font-weight: 800; font-size: 14px;
             display: flex; align-items: center; justify-content: center; cursor: pointer;
-            box-shadow: 0 0 16px rgba(34, 211, 238, 0.35); background-size: cover; background-position: center;
+            box-shadow: 0 0 16px rgba(34, 211, 238, 0.35);
         }
         .user-menu {
             position: absolute; top: 50px; right: 0; width: 250px;
@@ -235,7 +249,7 @@
         .kpi-title { font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 8px; }
         .kpi-val { font-size: 26px; font-weight: 800; }
         .kpi-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
-        .kpi-ico { width: 44px; height: 44px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .kpi-ico { width: 44px; height: 44px; border-radius: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
         .panel-box {
             background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
@@ -248,6 +262,7 @@
         .select-ctrl, .btn-ctrl {
             background: var(--surface-soft); border: 1px solid var(--border-subtle); color: var(--text-main);
             border-radius: 10px; padding: 8px 13px; font-size: 13px; font-weight: 600; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 7px;
         }
 
         .table-wrap { width: 100%; overflow-x: auto; }
@@ -266,7 +281,8 @@
         .modal-backdrop.active { display: flex; }
         .modal-card { background: var(--sidebar-bg); border: 1px solid var(--border-subtle); border-radius: 18px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; padding: 24px; }
         .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-        .btn-x { background: none; border: none; color: var(--text-secondary); font-size: 18px; cursor: pointer; }
+        .btn-x { background: none; border: none; color: var(--text-secondary); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 4px; }
+        .btn-x:hover { color: var(--vermelho-main); }
         .field { margin-bottom: 13px; display: flex; flex-direction: column; gap: 6px; }
         .field label { font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; }
         .input, .textarea { width: 100%; background: var(--surface-soft); border: 1px solid var(--border-subtle); color: var(--text-main); border-radius: 12px; padding: 11px 13px; font-size: 14px; outline: none; }
@@ -278,7 +294,7 @@
             aside.aberto { transform: translateX(0); }
             .topbar { left: 0; padding: 12px 14px; flex-wrap: wrap; }
             main { margin-left: 0; width: 100%; padding: 124px 14px 28px 14px; }
-            .btn-mobile-menu { display: inline-flex; align-items: center; justify-content: center; }
+            .btn-mobile-menu { display: inline-flex; }
             .pill-info { display: none; }
             .kpi-grid { grid-template-columns: 1fr; }
         }
@@ -288,47 +304,47 @@
     <aside id="sidebar">
         <div class="sidebar-head">
             <div class="brand-box">
-                <div class="brand-logo-wrap"><div class="brand-logo-inner"><i class="fa-solid fa-chart-line"></i></div></div>
+                <div class="brand-logo-wrap"><div class="brand-logo-inner"><span class="ico ico-lg" data-svg="chart"></span></div></div>
                 <div class="brand-name"><span>Finanças</span><span class="badge-mil">MIL</span></div>
             </div>
-            <button type="button" class="btn-collapse" onclick="toggleSidebar()" title="Recolher menu"><i class="fa-solid fa-chevron-left"></i></button>
+            <button type="button" class="btn-collapse" onclick="toggleSidebar()" title="Recolher menu"><span class="ico" data-svg="chevLeft"></span></button>
         </div>
 
         <div class="sidebar-scroll">
-            <button type="button" class="btn-side-action btn-side-primary" onclick="abrirModal('modal-transacao')"><i class="fa-solid fa-plus"></i> Nova Transação</button>
-            <button type="button" class="btn-side-action btn-side-card" onclick="abrirModalGastoCartao()"><i class="fa-solid fa-credit-card"></i> Despesa no Cartão</button>
-            <button type="button" class="btn-side-action btn-side-pdf" onclick="abrirModalPDF()"><i class="fa-solid fa-file-arrow-up"></i> Importar Fatura PDF</button>
-            <button type="button" class="btn-side-action btn-side-clear" onclick="zerarDados()"><i class="fa-solid fa-broom"></i> Zerar Lançamentos</button>
+            <button type="button" class="btn-side-action btn-side-primary" onclick="abrirModal('modal-transacao')"><span class="ico ico-sm" data-svg="plus"></span> Nova Transação</button>
+            <button type="button" class="btn-side-action btn-side-card" onclick="abrirModalGastoCartao()"><span class="ico ico-sm" data-svg="card"></span> Despesa no Cartão</button>
+            <button type="button" class="btn-side-action btn-side-pdf" onclick="abrirModalPDF()"><span class="ico ico-sm" data-svg="pdf"></span> Importar Fatura PDF</button>
+            <button type="button" class="btn-side-action btn-side-clear" onclick="zerarDados()"><span class="ico ico-sm" data-svg="broom"></span> Zerar Lançamentos</button>
 
             <div class="section-label">NEXUS / INÍCIO</div>
-            <div class="nav-item active" id="nav-balanco" onclick="trocarAba('balanco')"><i class="fa-solid fa-house"></i> Página Inicial</div>
+            <div class="nav-item active" id="nav-balanco" onclick="trocarAba('balanco')"><span class="ico" data-svg="home"></span> Página Inicial</div>
 
             <div class="section-label">BALANÇO</div>
-            <div class="nav-item" id="nav-balanco-anual" onclick="trocarAba('balanco-anual')"><i class="fa-solid fa-calendar-days"></i> Balanço Anual</div>
-            <div class="nav-item" id="nav-extrato" onclick="trocarAba('extrato')"><i class="fa-solid fa-list-ul"></i> Extrato</div>
-            <div class="nav-item" onclick="abrirModal('modal-graficos')"><i class="fa-solid fa-chart-pie"></i> Gráficos</div>
+            <div class="nav-item" id="nav-balanco-anual" onclick="trocarAba('balanco-anual')"><span class="ico" data-svg="calendar"></span> Balanço Anual</div>
+            <div class="nav-item" id="nav-extrato" onclick="trocarAba('extrato')"><span class="ico" data-svg="list"></span> Extrato</div>
+            <div class="nav-item" onclick="abrirModal('modal-graficos')"><span class="ico" data-svg="pie"></span> Gráficos</div>
 
             <div class="section-label">FINANÇAS</div>
-            <div class="nav-item" id="nav-cartoes" onclick="trocarAba('cartoes')"><i class="fa-solid fa-credit-card"></i> Cartões de Crédito</div>
-            <div class="nav-item" id="nav-investimentos" onclick="trocarAba('investimentos')"><i class="fa-solid fa-piggy-bank"></i> Investimentos</div>
-            <div class="nav-item" id="nav-dividas" onclick="trocarAba('dividas')"><i class="fa-solid fa-building-columns"></i> Dívidas</div>
+            <div class="nav-item" id="nav-cartoes" onclick="trocarAba('cartoes')"><span class="ico" data-svg="card"></span> Cartões de Crédito</div>
+            <div class="nav-item" id="nav-investimentos" onclick="trocarAba('investimentos')"><span class="ico" data-svg="piggy"></span> Investimentos</div>
+            <div class="nav-item" id="nav-dividas" onclick="trocarAba('dividas')"><span class="ico" data-svg="bank"></span> Dívidas</div>
 
             <div class="section-label">FERRAMENTAS</div>
-            <div class="nav-item" onclick="abrirModal('modal-notas')"><i class="fa-solid fa-note-sticky"></i> Bloco de Notas</div>
-            <div class="nav-item" onclick="abrirModal('modal-fi')"><i class="fa-solid fa-chart-line"></i> Calculadora FI</div>
+            <div class="nav-item" onclick="abrirModal('modal-notas')"><span class="ico" data-svg="note"></span> Bloco de Notas</div>
+            <div class="nav-item" onclick="abrirModal('modal-fi')"><span class="ico" data-svg="chart"></span> Calculadora FI</div>
         </div>
 
         <div class="sidebar-foot">
-            <button type="button" class="btn-logout" onclick="sairApp()"><i class="fa-solid fa-right-from-bracket"></i> Sair</button>
+            <button type="button" class="btn-logout" onclick="sairApp()"><span class="ico" data-svg="logout"></span> Sair</button>
         </div>
     </aside>
 
     <main id="main">
         <header class="topbar">
             <div class="topbar-left">
-                <button type="button" class="btn-mobile-menu" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+                <button type="button" class="btn-mobile-menu" onclick="toggleSidebar()" title="Abrir menu"><span class="ico" data-svg="menu"></span></button>
                 <div class="brand-box">
-                    <div class="brand-logo-wrap" style="width:40px;height:40px;"><div class="brand-logo-inner" style="font-size:16px;"><i class="fa-solid fa-chart-line"></i></div></div>
+                    <div class="brand-logo-wrap" style="width:40px;height:40px;"><div class="brand-logo-inner"><span class="ico" data-svg="chart"></span></div></div>
                     <div>
                         <div class="brand-name" style="font-size:20px;"><span id="titulo-topo">Finanças</span><span class="badge-mil">MIL</span></div>
                         <div class="topbar-sub">Estratégia &amp; Inteligência Patrimonial</div>
@@ -337,12 +353,12 @@
             </div>
 
             <div class="topbar-right">
-                <button type="button" class="pill-btn" onclick="alternarPrivacidade()" title="Ocultar ou exibir valores"><i class="fa-regular fa-eye" id="ico-olho"></i></button>
-                <div class="pill-info" id="relogio-topo"><i class="fa-regular fa-calendar"></i> --/--/---- <span id="hora-topo" style="color:var(--azul-claro);">--:--:--</span></div>
+                <button type="button" class="pill-btn" id="btn-olho" onclick="alternarPrivacidade()" title="Ocultar ou exibir valores"><span class="ico" data-svg="eye"></span></button>
+                <div class="pill-info" id="relogio-topo"><span class="ico ico-sm" data-svg="calendar"></span> --/--/---- <span id="hora-topo" style="color:var(--azul-claro);">--:--:--</span></div>
                 <div class="pill-month">
-                    <i class="fa-solid fa-chevron-left" onclick="mudarMes(-1)"></i>
+                    <button type="button" onclick="mudarMes(-1)" title="Mês anterior"><span class="ico ico-sm" data-svg="chevLeft"></span></button>
                     <span id="mes-topo">-- de ----</span>
-                    <i class="fa-solid fa-chevron-right" onclick="mudarMes(1)"></i>
+                    <button type="button" onclick="mudarMes(1)" title="Próximo mês"><span class="ico ico-sm" data-svg="chevRight"></span></button>
                 </div>
                 <div class="avatar-wrap">
                     <div class="avatar-cc" id="avatar-cc" onclick="toggleUserMenu(event)">CC</div>
@@ -352,13 +368,13 @@
                             <span style="font-size:12px;color:var(--text-secondary);" id="menu-email">desktop@local</span>
                         </div>
                         <div class="user-menu-row">
-                            <span><i class="fa-regular fa-moon"></i> Modo Claro</span>
+                            <span style="display:inline-flex;align-items:center;gap:8px;"><span class="ico ico-sm" data-svg="moon"></span> Modo Claro</span>
                             <label class="switch">
                                 <input type="checkbox" id="chk-tema" onchange="alternarTema(this)">
                                 <span class="slider"></span>
                             </label>
                         </div>
-                        <button type="button" class="user-menu-btn" onclick="abrirModal('modal-config')"><i class="fa-solid fa-gear"></i> Configurações</button>
+                        <button type="button" class="user-menu-btn" onclick="abrirModal('modal-config')"><span class="ico ico-sm" data-svg="gear"></span> Configurações</button>
                     </div>
                 </div>
             </div>
@@ -379,21 +395,21 @@
                         <div class="kpi-title">Saldo Anterior</div>
                         <div class="kpi-val" style="color:#38bdf8;" id="kpi-anterior">R$ 0,00</div>
                     </div>
-                    <div class="kpi-ico" style="background:rgba(56,189,248,0.14);color:#38bdf8;"><i class="fa-solid fa-arrow-right"></i></div>
+                    <div class="kpi-ico" style="background:rgba(56,189,248,0.14);color:#38bdf8;"><span class="ico ico-lg" data-svg="arrowRight"></span></div>
                 </div>
                 <div class="kpi-card">
                     <div>
                         <div class="kpi-title">Receitas</div>
                         <div class="kpi-val" style="color:var(--verde-main);" id="kpi-receitas">R$ 0,00</div>
                     </div>
-                    <div class="kpi-ico" style="background:var(--verde-soft);color:var(--verde-main);"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                    <div class="kpi-ico" style="background:var(--verde-soft);color:var(--verde-main);"><span class="ico ico-lg" data-svg="trendUp"></span></div>
                 </div>
                 <div class="kpi-card">
                     <div>
                         <div class="kpi-title">Despesas</div>
                         <div class="kpi-val" style="color:var(--vermelho-main);" id="kpi-despesas">R$ 0,00</div>
                     </div>
-                    <div class="kpi-ico" style="background:var(--vermelho-soft);color:var(--vermelho-main);"><i class="fa-solid fa-arrow-trend-down"></i></div>
+                    <div class="kpi-ico" style="background:var(--vermelho-soft);color:var(--vermelho-main);"><span class="ico ico-lg" data-svg="trendDown"></span></div>
                 </div>
                 <div class="kpi-card">
                     <div>
@@ -401,7 +417,7 @@
                         <div class="kpi-val" style="color:var(--azul-claro);" id="kpi-saldo">R$ 0,00</div>
                         <div class="kpi-sub" id="kpi-proj-sub">Projeção Final: R$ 0,00</div>
                     </div>
-                    <div class="kpi-ico" style="background:rgba(34,211,238,0.14);color:var(--azul-claro);"><i class="fa-solid fa-wallet"></i></div>
+                    <div class="kpi-ico" style="background:rgba(34,211,238,0.14);color:var(--azul-claro);"><span class="ico ico-lg" data-svg="wallet"></span></div>
                 </div>
             </div>
 
@@ -414,7 +430,7 @@
                 <div class="toolbar">
                     <div class="panel-title" style="margin:0;">Extrato de Lançamentos</div>
                     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                        <button type="button" class="btn-ctrl" onclick="exportarCSV()"><i class="fa-solid fa-file-csv"></i> CSV</button>
+                        <button type="button" class="btn-ctrl" onclick="exportarCSV()"><span class="ico ico-sm" data-svg="download"></span> CSV</button>
                         <select id="filtro-tipo" class="select-ctrl" onchange="renderizarTudo()">
                             <option value="Todos">Todos Lançamentos</option>
                             <option value="Receita">Receitas</option>
@@ -482,7 +498,7 @@
     <!-- Modais -->
     <div class="modal-backdrop" id="modal-transacao">
         <div class="modal-card">
-            <div class="modal-top"><h3>Nova Transação</h3><button type="button" class="btn-x" onclick="fecharModal('modal-transacao')"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-top"><h3>Nova Transação</h3><button type="button" class="btn-x" onclick="fecharModal('modal-transacao')"><span class="ico" data-svg="close"></span></button></div>
             <form onsubmit="salvarTransacao(event)">
                 <div class="field"><label>Tipo</label><select id="t-tipo" class="input"><option value="Receita">Receita</option><option value="Despesa">Despesa</option></select></div>
                 <div class="field"><label>Descrição</label><input type="text" id="t-desc" class="input" required></div>
@@ -496,7 +512,7 @@
 
     <div class="modal-backdrop" id="modal-novo-cartao">
         <div class="modal-card">
-            <div class="modal-top"><h3>Novo Cartão</h3><button type="button" class="btn-x" onclick="fecharModal('modal-novo-cartao')"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-top"><h3>Novo Cartão</h3><button type="button" class="btn-x" onclick="fecharModal('modal-novo-cartao')"><span class="ico" data-svg="close"></span></button></div>
             <form onsubmit="salvarCartao(event)">
                 <div class="field"><label>Nome</label><input type="text" id="c-nome" class="input" required></div>
                 <div class="field"><label>Limite</label><input type="text" id="c-limite" class="input" oninput="mascaraMoeda(event)" required></div>
@@ -508,7 +524,7 @@
 
     <div class="modal-backdrop" id="modal-gasto-cartao">
         <div class="modal-card">
-            <div class="modal-top"><h3>Despesa no Cartão</h3><button type="button" class="btn-x" onclick="fecharModal('modal-gasto-cartao')"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-top"><h3>Despesa no Cartão</h3><button type="button" class="btn-x" onclick="fecharModal('modal-gasto-cartao')"><span class="ico" data-svg="close"></span></button></div>
             <form onsubmit="salvarGastoCartao(event)">
                 <div class="field"><label>Cartão</label><select id="g-cartao" class="input" required></select></div>
                 <div class="field"><label>Descrição</label><input type="text" id="g-desc" class="input" required></div>
@@ -521,7 +537,7 @@
 
     <div class="modal-backdrop" id="modal-nova-divida">
         <div class="modal-card">
-            <div class="modal-top"><h3>Nova Dívida</h3><button type="button" class="btn-x" onclick="fecharModal('modal-nova-divida')"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-top"><h3>Nova Dívida</h3><button type="button" class="btn-x" onclick="fecharModal('modal-nova-divida')"><span class="ico" data-svg="close"></span></button></div>
             <form onsubmit="salvarDivida(event)">
                 <div class="field"><label>Título</label><input type="text" id="d-titulo" class="input" required></div>
                 <div class="field"><label>Valor Total</label><input type="text" id="d-val" class="input" oninput="mascaraMoeda(event)" required></div>
@@ -533,7 +549,7 @@
 
     <div class="modal-backdrop" id="modal-notas">
         <div class="modal-card">
-            <div class="modal-top"><h3>Bloco de Notas</h3><button type="button" class="btn-x" onclick="fecharModal('modal-notas')"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-top"><h3>Bloco de Notas</h3><button type="button" class="btn-x" onclick="fecharModal('modal-notas')"><span class="ico" data-svg="close"></span></button></div>
             <textarea id="txt-notas" class="textarea" rows="7"></textarea>
             <button type="button" class="btn-submit" style="margin-top:10px;" onclick="salvarNotas()">Salvar</button>
         </div>
@@ -541,7 +557,7 @@
 
     <div class="modal-backdrop" id="modal-fi">
         <div class="modal-card">
-            <div class="modal-top"><h3>Calculadora FI</h3><button type="button" class="btn-x" onclick="fecharModal('modal-fi')"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-top"><h3>Calculadora FI</h3><button type="button" class="btn-x" onclick="fecharModal('modal-fi')"><span class="ico" data-svg="close"></span></button></div>
             <div class="field"><label>Renda Mensal Desejada (R$)</label><input type="text" id="fi-renda" class="input" value="R$ 5.000,00" oninput="mascaraMoeda(event)"></div>
             <button type="button" class="btn-submit" onclick="calcFI()">Calcular Patrimônio Alvo</button>
             <div id="fi-res" style="margin-top:12px;font-weight:800;color:var(--azul-claro);"></div>
@@ -550,21 +566,21 @@
 
     <div class="modal-backdrop" id="modal-graficos">
         <div class="modal-card" style="max-width:620px;">
-            <div class="modal-top"><h3>Gráficos do Mês</h3><button type="button" class="btn-x" onclick="fecharModal('modal-graficos')"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-top"><h3>Gráficos do Mês</h3><button type="button" class="btn-x" onclick="fecharModal('modal-graficos')"><span class="ico" data-svg="close"></span></button></div>
             <div style="height:260px;"><canvas id="graficoModal"></canvas></div>
         </div>
     </div>
 
     <div class="modal-backdrop" id="modal-pdf">
         <div class="modal-card">
-            <div class="modal-top"><h3>Importar Fatura PDF</h3><button type="button" class="btn-x" onclick="fecharModal('modal-pdf')"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-top"><h3>Importar Fatura PDF</h3><button type="button" class="btn-x" onclick="fecharModal('modal-pdf')"><span class="ico" data-svg="close"></span></button></div>
             <div class="field"><label>Arquivo PDF</label><input type="file" accept=".pdf" class="input" onchange="alert('Selecione uma fatura em PDF para pré-visualizar os lançamentos.')"></div>
         </div>
     </div>
 
     <div class="modal-backdrop" id="modal-config">
         <div class="modal-card">
-            <div class="modal-top"><h3>Configurações</h3><button type="button" class="btn-x" onclick="fecharModal('modal-config')"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-top"><h3>Configurações</h3><button type="button" class="btn-x" onclick="fecharModal('modal-config')"><span class="ico" data-svg="close"></span></button></div>
             <div class="field"><label>Nome</label><input type="text" id="cfg-nome" class="input"></div>
             <div class="field"><label>Email</label><input type="email" id="cfg-email" class="input"></div>
             <button type="button" class="btn-submit" onclick="salvarConfig()">Salvar</button>
@@ -572,6 +588,45 @@
     </div>
 
     <script>
+        const SVG_ICONS = {
+            chart: '<svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19H20"/><path d="m7 15 4-4 3 3 5-6"/></svg>',
+            plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+            card: '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>',
+            pdf: '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>',
+            broom: '<svg viewBox="0 0 24 24"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/></svg>',
+            home: '<svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+            calendar: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+            list: '<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+            pie: '<svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>',
+            piggy: '<svg viewBox="0 0 24 24"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/></svg>',
+            bank: '<svg viewBox="0 0 24 24"><path d="M3 10 12 4l9 6"/><path d="M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg>',
+            note: '<svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6"/></svg>',
+            logout: '<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>',
+            menu: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+            eye: '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
+            eyeOff: '<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 4.2A10.9 10.9 0 0 1 12 4c6.5 0 10 8 10 8a13.2 13.2 0 0 1-2.1 2.9"/><path d="M6.6 6.6A13.5 13.5 0 0 0 2 12s3.5 8 10 8a9.8 9.8 0 0 0 5.4-1.6"/></svg>',
+            moon: '<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>',
+            gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>',
+            arrowRight: '<svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>',
+            trendUp: '<svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>',
+            trendDown: '<svg viewBox="0 0 24 24"><path d="m3 7 6 6 4-4 8 8"/><path d="M17 17h4v-4"/></svg>',
+            wallet: '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M16 12h5v3h-5a1.5 1.5 0 0 1 0-3Z"/></svg>',
+            chevLeft: '<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
+            chevRight: '<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>',
+            download: '<svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>',
+            trash: '<svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/></svg>',
+            close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+        };
+
+        function hidratarSVGs() {
+            document.querySelectorAll('[data-svg]').forEach((el) => {
+                const key = el.getAttribute('data-svg');
+                if (SVG_ICONS[key]) {
+                    el.innerHTML = SVG_ICONS[key];
+                }
+            });
+        }
+
         const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
         const ABREV = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
         const agora = new Date();
@@ -624,7 +679,11 @@
         }
         function alternarPrivacidade() {
             oculto = !oculto;
-            document.getElementById('ico-olho').className = oculto ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+            const span = document.querySelector('#btn-olho span');
+            if (span) {
+                span.setAttribute('data-svg', oculto ? 'eyeOff' : 'eye');
+                hidratarSVGs();
+            }
             renderizarTudo();
         }
         function mudarMes(d) {
@@ -682,9 +741,11 @@
                     <td>${i.categoria}</td>
                     <td><span class="${i.tipo === 'Receita' ? 'tag-in' : 'tag-out'}">${i.tipo}</span></td>
                     <td style="font-weight:700;color:${i.tipo === 'Receita' ? 'var(--verde-main)' : 'var(--vermelho-main)'}">${i.tipo === 'Receita' ? '+' : '-'}${fmtBRL(i.valor)}</td>
-                    <td><button type="button" class="btn-x" onclick="excluirItem(${i.id})"><i class="fa-solid fa-trash"></i></button></td>
+                    <td><button type="button" class="btn-x" onclick="excluirItem(${i.id})" title="Excluir"><span class="ico ico-sm" data-svg="trash"></span></button></td>
                 </tr>
             `).join('') : `<tr><td colspan="6" style="text-align:center;color:var(--text-secondary);">Nenhum lançamento neste mês.</td></tr>`;
+
+            hidratarSVGs();
 
             const gridColor = isLight() ? 'rgba(12,35,64,0.1)' : 'rgba(148,163,184,0.14)';
             const tickColor = isLight() ? '#3b5b7e' : '#94a3b8';
@@ -818,10 +879,11 @@
 
         function tickRelogio() {
             const n = new Date();
-            document.getElementById('relogio-topo').innerHTML = `<i class="fa-regular fa-calendar"></i> ${n.toLocaleDateString('pt-BR')} <span style="color:var(--azul-claro);">${n.toLocaleTimeString('pt-BR')}</span>`;
+            document.getElementById('relogio-topo').innerHTML = `<span class="ico ico-sm">${SVG_ICONS.calendar}</span> ${n.toLocaleDateString('pt-BR')} <span style="color:var(--azul-claro);">${n.toLocaleTimeString('pt-BR')}</span>`;
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            hidratarSVGs();
             document.getElementById('chk-tema').checked = isLight();
             document.getElementById('t-data').value = new Date().toISOString().split('T')[0];
             document.getElementById('txt-notas').value = localStorage.getItem('financas_mil_notas') || '';
