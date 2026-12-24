@@ -1752,7 +1752,7 @@
         const MAPAS = {
             lancamentos: {
                 lista: () => lancamentos,
-                paraLinha: (o) => ({ id: Math.trunc(o.id), user_id: usuarioAtual.id, descricao: o.descricao || '', valor: Number(o.valor) || 0, data: o.data, hora: o.hora || null, categoria: o.categoria || '', tipo: o.tipo || 'Despesa', status: o.status || 'Pago' }),
+                paraLinha: (o) => ({ id: Math.trunc(o.id), user_id: usuarioAtual.id, descricao: o.descricao || '', valor: Number(o.valor) || 0, data: (/^\d{4}-\d{2}-\d{2}$/.test(o.data||'') ? o.data : new Date().toISOString().split('T')[0]), hora: o.hora || null, categoria: o.categoria || '', tipo: o.tipo || 'Despesa', status: o.status || 'Pago' }),
                 daLinha: (r) => ({ id: Number(r.id), descricao: r.descricao, valor: Number(r.valor), data: r.data, hora: r.hora || '', categoria: r.categoria, tipo: r.tipo, status: r.status })
             },
             cartoes: {
@@ -1762,7 +1762,7 @@
             },
             gastos_cartoes: {
                 lista: () => gastosCartoes,
-                paraLinha: (o) => ({ id: Math.trunc(o.id), user_id: usuarioAtual.id, cartao_id: Math.trunc(o.cartaoId), descricao: o.descricao || '', valor: Number(o.valor) || 0, data: o.data, hora: o.hora || null, categoria: o.categoria || '' }),
+                paraLinha: (o) => ({ id: Math.trunc(o.id), user_id: usuarioAtual.id, cartao_id: Math.trunc(o.cartaoId), descricao: o.descricao || '', valor: Number(o.valor) || 0, data: (/^\d{4}-\d{2}-\d{2}$/.test(o.data||'') ? o.data : new Date().toISOString().split('T')[0]), hora: o.hora || null, categoria: o.categoria || '' }),
                 daLinha: (r) => ({ id: Number(r.id), cartaoId: Number(r.cartao_id), descricao: r.descricao, valor: Number(r.valor), data: r.data, hora: r.hora || '', categoria: r.categoria })
             },
             dividas: {
@@ -1812,7 +1812,7 @@
                 console.error('Erro ao salvar no Supabase:', e);
                 if (Date.now() - ultimoAlertaSync > 60000) {
                     ultimoAlertaSync = Date.now();
-                    alert('Não consegui salvar na nuvem agora (sem internet ou tabelas ainda não criadas no Supabase). Seus dados ficaram guardados neste aparelho e serão enviados na próxima alteração.');
+                    alert('Não consegui salvar na nuvem agora: ' + (e.message || e.code || 'erro desconhecido') + '. Seus dados ficaram guardados neste aparelho e serão enviados na próxima alteração.');
                 }
             } finally {
                 syncRodando = false;
