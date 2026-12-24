@@ -1850,7 +1850,6 @@
                 snapshotNuvem = { lancamentos: {}, cartoes: {}, gastos_cartoes: {}, dividas: {}, configuracoes: '' };
                 await sincronizarNuvem();
                 localStorage.setItem(chaveMigracao, 'true');
-                alert('Seus dados deste aparelho foram enviados para a nuvem. Agora eles aparecem no celular e no computador com o mesmo login.');
             } else {
                 lancamentos = rLanc.data.map(MAPAS.lancamentos.daLinha);
                 cartoes = rCart.data.map(MAPAS.cartoes.daLinha);
