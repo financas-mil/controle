@@ -38,10 +38,9 @@
             }
         })();
 
-        // Trava de segurança: exige autenticação prévia no index.html
-        if (sessionStorage.getItem('financas_mil_auth') !== 'true') {
-            window.location.replace('index.html');
-        }
+        // Esconde a tela até confirmar o login no Supabase (evita mostrar dados sem sessão)
+        document.documentElement.style.visibility = 'hidden';
+        setTimeout(() => { document.documentElement.style.visibility = ''; }, 10000);
     </script>
 
     <style>
@@ -1379,7 +1378,7 @@
             <div class="modal-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
                 <div class="modal-header-text">
                     <h3>Informações Pessoais</h3>
-                    <p>Atualize seus dados de perfil (Salvo Localmente)</p>
+                    <p>Atualize seus dados de perfil (salvo na nuvem)</p>
                 </div>
                 <button type="button" class="btn-close-modal" onclick="fecharModal('modal-configuracoes')"><i class="fa-solid fa-xmark"></i></button>
             </div>
@@ -1652,7 +1651,11 @@
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
+        const SUPABASE_URL = 'https://ztjrjtplgwffsofhtone.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_-Y2ysHQmhUbhh2J-T8W-7A_hgLd-YYV';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
         /* Bloqueio de pinça / zoom no celular */
         document.addEventListener('gesturestart', function(e) { e.preventDefault(); });
         document.addEventListener('gesturechange', function(e) { e.preventDefault(); });
@@ -1716,22 +1719,171 @@
             };
         }
 
-        function carregarDadosLocais() {
-            lancamentos = JSON.parse(localStorage.getItem('financas_mil_lancamentos')) || [];
-            cartoes = JSON.parse(localStorage.getItem('financas_mil_cartoes')) || [];
-            gastosCartoes = JSON.parse(localStorage.getItem('financas_mil_gastos_cartoes')) || [];
-            dividas = JSON.parse(localStorage.getItem('financas_mil_dividas')) || [];
-            investDados = JSON.parse(localStorage.getItem('financas_mil_invest')) || { dinheiroInvestido: 0, rendimentos: 0 };
-            orcamentosMetas = JSON.parse(localStorage.getItem('financas_mil_orcamentos')) || {};
-        }
+        // ===== Supabase: estado, mapeamento e sincronização =====
+        let usuarioAtual = null;
+        let perfilAtual = { nome: '', email: '', celular: '', foto: '' };
+        let estadoNotas = '';
+        let snapshotNuvem = { lancamentos: {}, cartoes: {}, gastos_cartoes: {}, dividas: {}, configuracoes: '' };
+        let syncTimer = null, syncRodando = false, syncPendente = false, ultimoAlertaSync = 0;
 
-        function salvarBancoLocal() {
+        function lerLocal(chave, padrao) {
+            try { const v = JSON.parse(localStorage.getItem(chave)); return v ?? padrao; }
+            catch (e) { return padrao; }
+        }
+        function cacheLocal() {
             localStorage.setItem('financas_mil_lancamentos', JSON.stringify(lancamentos));
             localStorage.setItem('financas_mil_cartoes', JSON.stringify(cartoes));
             localStorage.setItem('financas_mil_gastos_cartoes', JSON.stringify(gastosCartoes));
             localStorage.setItem('financas_mil_dividas', JSON.stringify(dividas));
             localStorage.setItem('financas_mil_invest', JSON.stringify(investDados));
             localStorage.setItem('financas_mil_orcamentos', JSON.stringify(orcamentosMetas));
+            localStorage.setItem('financas_mil_notas', estadoNotas || '');
+        }
+        function carregarCacheLocal() {
+            lancamentos = lerLocal('financas_mil_lancamentos', []);
+            cartoes = lerLocal('financas_mil_cartoes', []);
+            gastosCartoes = lerLocal('financas_mil_gastos_cartoes', []);
+            dividas = lerLocal('financas_mil_dividas', []);
+            investDados = lerLocal('financas_mil_invest', { dinheiroInvestido: 0, rendimentos: 0 });
+            orcamentosMetas = lerLocal('financas_mil_orcamentos', {});
+            estadoNotas = localStorage.getItem('financas_mil_notas') || '';
+        }
+
+        const MAPAS = {
+            lancamentos: {
+                lista: () => lancamentos,
+                paraLinha: (o) => ({ id: Math.trunc(o.id), user_id: usuarioAtual.id, descricao: o.descricao || '', valor: Number(o.valor) || 0, data: o.data, hora: o.hora || null, categoria: o.categoria || '', tipo: o.tipo || 'Despesa', status: o.status || 'Pago' }),
+                daLinha: (r) => ({ id: Number(r.id), descricao: r.descricao, valor: Number(r.valor), data: r.data, hora: r.hora || '', categoria: r.categoria, tipo: r.tipo, status: r.status })
+            },
+            cartoes: {
+                lista: () => cartoes,
+                paraLinha: (o) => ({ id: Math.trunc(o.id), user_id: usuarioAtual.id, nome: o.nome || '', limite: Number(o.limite) || 0, fechamento: o.fechamento ?? null, vencimento: o.vencimento ?? null, cor: o.cor || 'roxo', bandeira: o.bandeira || 'mastercard' }),
+                daLinha: (r) => ({ id: Number(r.id), nome: r.nome, limite: Number(r.limite), fechamento: r.fechamento, vencimento: r.vencimento, cor: r.cor, bandeira: r.bandeira })
+            },
+            gastos_cartoes: {
+                lista: () => gastosCartoes,
+                paraLinha: (o) => ({ id: Math.trunc(o.id), user_id: usuarioAtual.id, cartao_id: Math.trunc(o.cartaoId), descricao: o.descricao || '', valor: Number(o.valor) || 0, data: o.data, hora: o.hora || null, categoria: o.categoria || '' }),
+                daLinha: (r) => ({ id: Number(r.id), cartaoId: Number(r.cartao_id), descricao: r.descricao, valor: Number(r.valor), data: r.data, hora: r.hora || '', categoria: r.categoria })
+            },
+            dividas: {
+                lista: () => dividas,
+                paraLinha: (o) => ({ id: Math.trunc(o.id), user_id: usuarioAtual.id, titulo: o.titulo || '', credor: o.credor || '', tipo: o.tipo || '', formato: o.formato || '', valor_total: Number(o.valorTotal) || 0, num_parcelas: o.numParcelas || 0, taxa_mensal_pct: Number(o.taxaMensalPct) || 0, taxas_mensais: Number(o.taxasMensais) || 0, data_primeira: o.dataPrimeira || null, dia_vencimento: o.diaVencimento ?? null, frequencia: o.frequencia || 'Mensal', obs: o.obs || '', parcelas: o.parcelas || [], extras: { valorPago: o.valorPago || 0, jurosPagos: o.jurosPagos || 0 } }),
+                daLinha: (r) => ({ id: Number(r.id), titulo: r.titulo, credor: r.credor, tipo: r.tipo, formato: r.formato, valorTotal: Number(r.valor_total), numParcelas: r.num_parcelas, taxaMensalPct: Number(r.taxa_mensal_pct), taxasMensais: Number(r.taxas_mensais), dataPrimeira: r.data_primeira, diaVencimento: r.dia_vencimento, frequencia: r.frequencia, obs: r.obs, parcelas: r.parcelas || [], valorPago: (r.extras || {}).valorPago || 0, jurosPagos: (r.extras || {}).jurosPagos || 0 })
+            }
+        };
+
+        function linhaConfig() {
+            return { user_id: usuarioAtual.id, invest: investDados, orcamentos: orcamentosMetas, notas: estadoNotas || '', tema: localStorage.getItem('financas_mil_theme') || 'dark' };
+        }
+        function registrarSnapshot() {
+            for (const tabela of Object.keys(MAPAS)) {
+                snapshotNuvem[tabela] = {};
+                MAPAS[tabela].lista().forEach(o => { const l = MAPAS[tabela].paraLinha(o); snapshotNuvem[tabela][l.id] = JSON.stringify(l); });
+            }
+            snapshotNuvem.configuracoes = JSON.stringify(linhaConfig());
+        }
+
+        async function sincronizarNuvem() {
+            if (!usuarioAtual) return;
+            if (syncRodando) { syncPendente = true; return; }
+            syncRodando = true;
+            try {
+                for (const tabela of Object.keys(MAPAS)) {
+                    const linhas = MAPAS[tabela].lista().map(MAPAS[tabela].paraLinha);
+                    const idsAtuais = new Set(linhas.map(l => String(l.id)));
+                    const alteradas = linhas.filter(l => snapshotNuvem[tabela][l.id] !== JSON.stringify(l));
+                    for (let i = 0; i < alteradas.length; i += 500) {
+                        const { error } = await supabaseClient.from(tabela).upsert(alteradas.slice(i, i + 500), { onConflict: 'user_id,id' });
+                        if (error) throw error;
+                    }
+                    const removidos = Object.keys(snapshotNuvem[tabela]).filter(id => !idsAtuais.has(id));
+                    if (removidos.length) {
+                        const { error } = await supabaseClient.from(tabela).delete().eq('user_id', usuarioAtual.id).in('id', removidos.map(Number));
+                        if (error) throw error;
+                    }
+                }
+                const cfg = linhaConfig();
+                if (snapshotNuvem.configuracoes !== JSON.stringify(cfg)) {
+                    const { error } = await supabaseClient.from('configuracoes').upsert(cfg, { onConflict: 'user_id' });
+                    if (error) throw error;
+                }
+                registrarSnapshot();
+            } catch (e) {
+                console.error('Erro ao salvar no Supabase:', e);
+                if (Date.now() - ultimoAlertaSync > 60000) {
+                    ultimoAlertaSync = Date.now();
+                    alert('Não consegui salvar na nuvem agora (sem internet ou tabelas ainda não criadas no Supabase). Seus dados ficaram guardados neste aparelho e serão enviados na próxima alteração.');
+                }
+            } finally {
+                syncRodando = false;
+                if (syncPendente) { syncPendente = false; sincronizarNuvem(); }
+            }
+        }
+
+        // Mantém o nome antigo: todas as telas já chamam salvarBancoLocal()
+        function salvarBancoLocal() {
+            cacheLocal();
+            clearTimeout(syncTimer);
+            syncTimer = setTimeout(sincronizarNuvem, 400);
+        }
+
+        async function carregarDadosNuvem() {
+            const consultas = await Promise.all([
+                supabaseClient.from('lancamentos').select('*').eq('user_id', usuarioAtual.id),
+                supabaseClient.from('cartoes').select('*').eq('user_id', usuarioAtual.id),
+                supabaseClient.from('gastos_cartoes').select('*').eq('user_id', usuarioAtual.id),
+                supabaseClient.from('dividas').select('*').eq('user_id', usuarioAtual.id),
+                supabaseClient.from('configuracoes').select('*').eq('user_id', usuarioAtual.id).maybeSingle(),
+                supabaseClient.from('profiles').select('*').eq('id', usuarioAtual.id).maybeSingle()
+            ]);
+            const erro = consultas.find(c => c.error);
+            if (erro) throw erro.error;
+            const [rLanc, rCart, rGastos, rDiv, rCfg, rPerfil] = consultas;
+
+            const nuvemVazia = !rLanc.data.length && !rCart.data.length && !rGastos.data.length && !rDiv.data.length && !rCfg.data;
+            const chaveMigracao = 'financas_mil_migrado_' + usuarioAtual.id;
+            carregarCacheLocal();
+            const temLocal = lancamentos.length || cartoes.length || gastosCartoes.length || dividas.length;
+
+            if (nuvemVazia && temLocal && !localStorage.getItem(chaveMigracao)) {
+                // Primeira entrada: sobe os dados antigos deste aparelho para a nuvem
+                snapshotNuvem = { lancamentos: {}, cartoes: {}, gastos_cartoes: {}, dividas: {}, configuracoes: '' };
+                await sincronizarNuvem();
+                localStorage.setItem(chaveMigracao, 'true');
+                alert('Seus dados deste aparelho foram enviados para a nuvem. Agora eles aparecem no celular e no computador com o mesmo login.');
+            } else {
+                lancamentos = rLanc.data.map(MAPAS.lancamentos.daLinha);
+                cartoes = rCart.data.map(MAPAS.cartoes.daLinha);
+                gastosCartoes = rGastos.data.map(MAPAS.gastos_cartoes.daLinha);
+                dividas = rDiv.data.map(MAPAS.dividas.daLinha);
+                if (rCfg.data) {
+                    investDados = rCfg.data.invest || { dinheiroInvestido: 0, rendimentos: 0 };
+                    orcamentosMetas = rCfg.data.orcamentos || {};
+                    estadoNotas = rCfg.data.notas || '';
+                    if (rCfg.data.tema) localStorage.setItem('financas_mil_theme', rCfg.data.tema);
+                }
+                localStorage.setItem(chaveMigracao, 'true');
+                registrarSnapshot();
+                cacheLocal();
+            }
+
+            // Perfil: cria na primeira entrada a partir do cadastro/dados locais
+            if (rPerfil.data) {
+                perfilAtual = { nome: rPerfil.data.nome || '', email: rPerfil.data.email || usuarioAtual.email, celular: rPerfil.data.celular || '', foto: rPerfil.data.foto || '' };
+            } else {
+                const meta = usuarioAtual.user_metadata || {};
+                perfilAtual = {
+                    nome: meta.nome || localStorage.getItem('financas_mil_nome') || '',
+                    email: usuarioAtual.email,
+                    celular: meta.celular || localStorage.getItem('financas_mil_celular') || '',
+                    foto: localStorage.getItem('financas_mil_foto') || ''
+                };
+                await supabaseClient.from('profiles').upsert({ id: usuarioAtual.id, ...perfilAtual }, { onConflict: 'id' });
+            }
+            localStorage.setItem('financas_mil_nome', perfilAtual.nome || '');
+            localStorage.setItem('financas_mil_email', perfilAtual.email || '');
+            if (perfilAtual.foto) localStorage.setItem('financas_mil_foto', perfilAtual.foto);
+            localStorage.removeItem('financas_mil_senha_login');
         }
 
         function toggleSidebar() {
@@ -1748,14 +1900,23 @@
             }
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
-            if (sessionStorage.getItem('financas_mil_auth') !== 'true') return;
+        window.addEventListener('DOMContentLoaded', async () => {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) { window.location.replace('index.html'); return; }
+            usuarioAtual = session.user;
+            try {
+                await carregarDadosNuvem();
+            } catch (e) {
+                console.error('Erro ao carregar do Supabase:', e);
+                carregarCacheLocal();
+                alert('Não consegui carregar seus dados da nuvem. Verifique se o SQL foi colado no Supabase. Mostrando os dados guardados neste aparelho.');
+            }
+            document.documentElement.style.visibility = '';
 
             const isLight = localStorage.getItem('financas_mil_theme') === 'light';
             const toggleSwitch = document.getElementById('theme-toggle-switch');
             if (toggleSwitch) toggleSwitch.checked = isLight;
 
-            carregarDadosLocais();
             carregarPerfilUsuario();
 
             atualizarRelogioEDataPC();
@@ -2188,8 +2349,8 @@
             const horaAtual = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
             for (let t of transacoesProcessadasPDFTemp) {
-                gastosCartoes.push({ id: Date.now() + Math.random(), cartaoId, descricao: t.descricao, valor: t.valor, data: t.data, hora: horaAtual, categoria: t.categoria });
-                lancamentos.push({ id: Date.now() + Math.random(), descricao: `${nomeCartao}: ${t.descricao}`, valor: t.valor, data: t.data, hora: horaAtual, categoria: t.categoria, tipo: 'Despesa', status: 'Pago' });
+                gastosCartoes.push({ id: Date.now() + Math.floor(Math.random() * 100000), cartaoId, descricao: t.descricao, valor: t.valor, data: t.data, hora: horaAtual, categoria: t.categoria });
+                lancamentos.push({ id: Date.now() + Math.floor(Math.random() * 100000), descricao: `${nomeCartao}: ${t.descricao}`, valor: t.valor, data: t.data, hora: horaAtual, categoria: t.categoria, tipo: 'Despesa', status: 'Pago' });
             }
 
             salvarBancoLocal();
@@ -2916,12 +3077,13 @@
         }
 
         function abrirModalNotas() {
-            document.getElementById('texto-notas').value = localStorage.getItem('financas_mil_notas') || "";
+            document.getElementById('texto-notas').value = estadoNotas || '';
             document.getElementById('modal-notas').classList.add('active');
         }
 
         function salvarNotas() {
-            localStorage.setItem('financas_mil_notas', document.getElementById('texto-notas').value);
+            estadoNotas = document.getElementById('texto-notas').value;
+            salvarBancoLocal();
             fecharModal('modal-notas');
         }
 
@@ -3069,7 +3231,7 @@
         }
 
         function abrirModalConfiguracoes() {
-            fotoPerfilTemp = localStorage.getItem('financas_mil_foto') || '';
+            fotoPerfilTemp = perfilAtual.foto || localStorage.getItem('financas_mil_foto') || '';
             const prev = document.getElementById('cfg-foto-preview');
             if (fotoPerfilTemp) { prev.style.backgroundImage = `url('${fotoPerfilTemp}')`; prev.innerText = ''; }
             else { prev.style.backgroundImage = 'none'; prev.innerText = 'CC'; }
@@ -3077,20 +3239,25 @@
             fecharDropdown();
         }
 
-        function salvarConfiguracoesUsuario() {
-            const nome = document.getElementById('cfg-nome').value;
-            const email = document.getElementById('cfg-email').value;
-            localStorage.setItem('financas_mil_nome', nome);
-            localStorage.setItem('financas_mil_email', email);
-            if (fotoPerfilTemp) localStorage.setItem('financas_mil_foto', fotoPerfilTemp);
+        async function salvarConfiguracoesUsuario() {
+            perfilAtual.nome = document.getElementById('cfg-nome').value;
+            perfilAtual.email = document.getElementById('cfg-email').value;
+            if (fotoPerfilTemp) perfilAtual.foto = fotoPerfilTemp;
+            localStorage.setItem('financas_mil_nome', perfilAtual.nome);
+            localStorage.setItem('financas_mil_email', perfilAtual.email);
+            if (perfilAtual.foto) localStorage.setItem('financas_mil_foto', perfilAtual.foto);
+            if (usuarioAtual) {
+                const { error } = await supabaseClient.from('profiles').upsert({ id: usuarioAtual.id, ...perfilAtual }, { onConflict: 'id' });
+                if (error) alert('Não consegui salvar o perfil na nuvem: ' + error.message);
+            }
             carregarPerfilUsuario();
             fecharModal('modal-configuracoes');
         }
 
         function carregarPerfilUsuario() {
-            const nomeSalvo = localStorage.getItem('financas_mil_nome') || 'Usuário Local';
-            const emailSalvo = localStorage.getItem('financas_mil_email') || 'desktop@local';
-            const fotoSalva = localStorage.getItem('financas_mil_foto') || '';
+            const nomeSalvo = perfilAtual.nome || localStorage.getItem('financas_mil_nome') || 'Usuário';
+            const emailSalvo = perfilAtual.email || (usuarioAtual ? usuarioAtual.email : '') || localStorage.getItem('financas_mil_email') || '';
+            const fotoSalva = perfilAtual.foto || localStorage.getItem('financas_mil_foto') || '';
 
             document.getElementById('drop-nome-usuario').innerText = nomeSalvo;
             document.getElementById('drop-email-email').innerText = emailSalvo;
@@ -3408,6 +3575,7 @@
                 if (meta) meta.setAttribute('content', '#0b1326');
             }
 
+            salvarBancoLocal();
             atualizarInterface();
             renderizarBalancoAnual();
             renderizarInvestimentos();
@@ -3422,16 +3590,22 @@
         function alternarMenuDropdown(e) { e.stopPropagation(); document.getElementById('menu-usuario-dropdown').classList.toggle('active'); }
         function fecharDropdown() { document.getElementById('menu-usuario-dropdown').classList.remove('active'); }
 
-        function fazerLogoutReal() {
+        async function fazerLogoutReal() {
+            await sincronizarNuvem();
+            await supabaseClient.auth.signOut();
             sessionStorage.removeItem('financas_mil_auth');
+            localStorage.removeItem('financas_mil_senha_login');
             window.location.href = "index.html";
         }
 
-        function limparTodosDados() {
-            if (confirm("Deseja apagar TODOS os dados locais permanentemente?")) {
-                localStorage.clear();
-                location.reload();
-            }
+        async function limparTodosDados() {
+            if (!confirm("Deseja apagar TODOS os seus dados da nuvem (lançamentos, cartões, gastos, dívidas, investimentos, metas e notas)? Sua conta continua existindo. Esta ação não pode ser desfeita.")) return;
+            lancamentos = []; cartoes = []; gastosCartoes = []; dividas = [];
+            investDados = { dinheiroInvestido: 0, rendimentos: 0 };
+            orcamentosMetas = {}; estadoNotas = '';
+            await sincronizarNuvem();
+            cacheLocal();
+            location.reload();
         }
     </script>
 </body>

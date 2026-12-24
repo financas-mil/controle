@@ -328,23 +328,41 @@
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
-        window.addEventListener('DOMContentLoaded', () => {
-            if (sessionStorage.getItem('financas_mil_auth') === 'true') {
-                window.location.href = 'painel.html';
-                return;
-            }
+        const SUPABASE_URL = 'https://ztjrjtplgwffsofhtone.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_-Y2ysHQmhUbhh2J-T8W-7A_hgLd-YYV';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-            const emailSalvo = localStorage.getItem('financas_mil_email_login');
-            const senhaSalva = localStorage.getItem('financas_mil_senha_login');
-            
-            if (!emailSalvo || !senhaSalva) {
-                alternarTelaLogin('card-cadastro');
-            } else {
-                document.getElementById('login-email').value = emailSalvo;
-                alternarTelaLogin('card-login');
+        // Se a pessoa clicar no link de recuperação de senha, pede a nova senha
+        supabaseClient.auth.onAuthStateChange(async (evento) => {
+            if (evento === 'PASSWORD_RECOVERY') {
+                const novaSenha = prompt('Digite sua nova senha (mínimo 8 caracteres, com letras e números):');
+                if (novaSenha) {
+                    const { error } = await supabaseClient.auth.updateUser({ password: novaSenha });
+                    if (error) alert('Não consegui trocar a senha: ' + error.message);
+                    else { alert('Senha trocada com sucesso! Você já pode entrar.'); window.location.href = 'painel.html'; }
+                }
             }
         });
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            // Apaga a senha antiga guardada em texto puro (versão local)
+            localStorage.removeItem('financas_mil_senha_login');
+            sessionStorage.removeItem('financas_mil_auth');
+
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (session) { window.location.href = 'painel.html'; return; }
+
+            const emailSalvo = localStorage.getItem('financas_mil_email_login') || localStorage.getItem('financas_mil_email');
+            if (emailSalvo) {
+                document.getElementById('login-email').value = emailSalvo;
+                alternarTelaLogin('card-login');
+            } else {
+                alternarTelaLogin('card-cadastro');
+            }
+        });
+
 
         function alternarTelaLogin(telaDestinoId) {
             document.querySelectorAll('.login-card').forEach(card => card.classList.remove('active'));
@@ -408,7 +426,7 @@
             }
         }
 
-        function realizarCadastro() {
+        async function realizarCadastro() {
             const nome = document.getElementById('cad-nome').value.trim();
             const celular = document.getElementById('cad-celular').value.trim();
             const email = document.getElementById('cad-email').value.trim().toLowerCase();
@@ -421,45 +439,60 @@
             if (senha.length < 8 || !/[A-Za-z]/.test(senha) || !/[0-9]/.test(senha)) return exibirMsg('msg-erro-cadastro', 'Sua senha deve ter no mínimo 8 caracteres, com letras e números.');
             if (!termos) return exibirMsg('msg-erro-cadastro', 'Você precisa aceitar os Termos de Uso e Política de Privacidade.');
 
+            const { data, error } = await supabaseClient.auth.signUp({
+                email, password: senha,
+                options: {
+                    data: { nome, celular },
+                    emailRedirectTo: window.location.origin + window.location.pathname
+                }
+            });
+            if (error) return exibirMsg('msg-erro-cadastro', 'Não consegui criar a conta: ' + traduzirErroAuth(error.message));
+
             localStorage.setItem('financas_mil_nome', nome);
             localStorage.setItem('financas_mil_email', email);
             localStorage.setItem('financas_mil_email_login', email);
-            localStorage.setItem('financas_mil_senha_login', senha);
             localStorage.setItem('financas_mil_celular', celular);
+            localStorage.removeItem('financas_mil_senha_login');
 
+            if (data.session) { window.location.href = 'painel.html'; return; }
             document.getElementById('login-email').value = email;
-            document.getElementById('login-senha').value = '';
-            
             alternarTelaLogin('card-login');
-            exibirMsg('msg-sucesso-login', 'Sua conta foi criada! Acesse com suas credenciais.', 'sucesso');
+            exibirMsg('msg-sucesso-login', 'Conta criada! Confirme seu e-mail pelo link que enviamos e depois faça login.', 'sucesso');
         }
 
-        function realizarLogin() {
+        function traduzirErroAuth(msg) {
+            if (/already registered/i.test(msg)) return 'Este e-mail já tem conta. Faça login ou recupere a senha.';
+            if (/invalid login credentials/i.test(msg)) return 'E-mail ou senha incorretos.';
+            if (/email not confirmed/i.test(msg)) return 'Confirme seu e-mail pelo link enviado antes de entrar.';
+            if (/rate limit|too many/i.test(msg)) return 'Muitas tentativas. Aguarde alguns minutos e tente de novo.';
+            return msg;
+        }
+
+        async function realizarLogin() {
             const emailDigitado = document.getElementById('login-email').value.trim().toLowerCase();
             const senhaDigitada = document.getElementById('login-senha').value;
-            const emailSalvo = (localStorage.getItem('financas_mil_email_login') || '').trim().toLowerCase();
-            const senhaSalva = localStorage.getItem('financas_mil_senha_login');
+            if (!emailDigitado || !senhaDigitada) return exibirMsg('msg-erro-login', 'Digite e-mail e senha.');
 
-            if (emailDigitado && emailDigitado === emailSalvo && senhaDigitada === senhaSalva) {
-                sessionStorage.setItem('financas_mil_auth', 'true');
-                window.location.href = 'painel.html';
-            } else {
-                exibirMsg('msg-erro-login', 'E-mail ou senha incorretos. Tente novamente.');
+            const { error } = await supabaseClient.auth.signInWithPassword({ email: emailDigitado, password: senhaDigitada });
+            if (error) {
+                exibirMsg('msg-erro-login', traduzirErroAuth(error.message));
                 document.getElementById('login-senha').value = '';
+                return;
             }
+            localStorage.setItem('financas_mil_email_login', emailDigitado);
+            localStorage.removeItem('financas_mil_senha_login');
+            window.location.href = 'painel.html';
         }
 
-        function enviarRecuperacao() {
+        async function enviarRecuperacao() {
             const emailDigitado = document.getElementById('rec-email').value.trim().toLowerCase();
-            const emailSalvo = (localStorage.getItem('financas_mil_email_login') || '').trim().toLowerCase();
-            const senhaSalva = localStorage.getItem('financas_mil_senha_login');
-
             if (!emailDigitado) return exibirMsg('msg-erro-rec', 'Por favor, digite seu e-mail cadastrado.');
-            if (emailDigitado === emailSalvo) {
-                exibirMsg('msg-sucesso-rec', `Link de recuperação validado localmente. <br><br><span style="font-size:11px; color:#94a3b8;">DICA DE SEGURANÇA LOCAL: Sua senha é <strong>${senhaSalva}</strong></span>`, 'sucesso');
-            } else {
-                exibirMsg('msg-erro-rec', 'Não encontramos este e-mail no banco de dados local.');
-            }
+
+            const { error } = await supabaseClient.auth.resetPasswordForEmail(emailDigitado, {
+                redirectTo: window.location.origin + window.location.pathname
+            });
+            if (error) return exibirMsg('msg-erro-rec', 'Não consegui enviar: ' + traduzirErroAuth(error.message));
+            exibirMsg('msg-sucesso-rec', 'Se este e-mail tiver conta, enviamos um link para você criar uma nova senha. Confira sua caixa de entrada e o spam.', 'sucesso');
         }
 
         function verificarEnter(event, contexto) {
