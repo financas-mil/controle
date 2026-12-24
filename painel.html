@@ -3603,5 +3603,53 @@
             location.reload();
         }
     </script>
+<style>
+#fi-btn{position:fixed;right:18px;bottom:18px;width:62px;height:62px;border-radius:50%;border:2px solid #38bdf8;background:#0b2a4a;color:#fff;font-size:22px;font-weight:800;cursor:pointer;z-index:9999;box-shadow:0 0 18px rgba(56,189,248,.7)}
+#fi-box{position:fixed;right:18px;bottom:92px;width:min(340px,calc(100vw - 36px));max-height:70vh;display:none;flex-direction:column;background:#0b1326;border:1px solid #38bdf8;border-radius:18px;z-index:9999;color:#e2e8f0;overflow:hidden;font-family:inherit}
+#fi-head{padding:12px 16px;background:#0b2a4a;font-weight:800}
+#fi-msgs{padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.45}
+.fi-m{padding:9px 12px;border-radius:14px;max-width:88%}
+.fi-me{align-self:flex-end;background:#0284c7;color:#fff}
+.fi-her{align-self:flex-start;background:#1e293b}
+#fi-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+#fi-chips button{background:#1e293b;color:#7dd3fc;border:1px solid #334155;border-radius:999px;padding:6px 10px;font-size:12px;cursor:pointer}
+#fi-form{display:flex;gap:8px;padding:12px;border-top:1px solid #1e293b}
+#fi-in{flex:1;background:#1e293b;border:1px solid #334155;border-radius:12px;color:#fff;padding:10px}
+#fi-send{background:#0284c7;color:#fff;border:0;border-radius:12px;padding:0 16px;font-weight:700;cursor:pointer}
+</style>
+<button id="fi-btn" title="Oi, Fi!">Fi</button>
+<div id="fi-box"><div id="fi-head">Oi, eu sou a Fi 💙</div><div id="fi-msgs"></div>
+<div id="fi-chips"></div>
+<div id="fi-form"><input id="fi-in" placeholder="Pergunta pra Fi..."><button id="fi-send">Enviar</button></div></div>
+<script>
+(function(){
+const box=document.getElementById('fi-box'),msgs=document.getElementById('fi-msgs'),inp=document.getElementById('fi-in');
+const R$=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2});
+function add(t,me){const d=document.createElement('div');d.className='fi-m '+(me?'fi-me':'fi-her');d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;}
+function dados(){const h=new Date(),m=h.getMonth(),a=h.getFullYear();
+ const mes=(lancamentos||[]).filter(l=>{const d=new Date(l.data+'T12:00');return d.getMonth()===m&&d.getFullYear()===a;});
+ const rec=mes.filter(l=>/receita/i.test(l.tipo)).reduce((s,l)=>s+ +l.valor,0);
+ const des=mes.filter(l=>!/receita/i.test(l.tipo)).reduce((s,l)=>s+ +l.valor,0);
+ const cats={};mes.filter(l=>!/receita/i.test(l.tipo)).forEach(l=>cats[l.categoria]=(cats[l.categoria]||0)+ +l.valor);
+ const top=Object.entries(cats).sort((x,y)=>y[1]-x[1])[0];
+ return {rec,des,saldo:rec-des,top,mes:nomesMeses[m]};}
+function responder(q){q=q.toLowerCase();const d=dados();
+ if(/despesa|gasto|gastei/.test(q))return `Em ${d.mes} você gastou ${R$(d.des)}.`+(d.top?` O maior gasto foi em ${d.top[0]}, ${R$(d.top[1])}.`:'');
+ if(/saldo|sobr|junt|guard/.test(q))return d.saldo>=0?`Seu saldo de ${d.mes} está positivo: ${R$(d.saldo)}. Você está conseguindo juntar, parabéns!`:`Seu saldo de ${d.mes} está negativo em ${R$(-d.saldo)}. Vamos olhar os gastos juntos?`;
+ if(/receita|ganhei|sal[aá]rio|entrou/.test(q))return `Em ${d.mes} entrou ${R$(d.rec)} de receitas.`;
+ if(/invest/.test(q))return `Você tem ${R$(investDados.dinheiroInvestido)} investido, com ${R$(investDados.rendimentos)} de rendimentos.`;
+ if(/d[ií]vida/.test(q))return dividas.length?`Você tem ${dividas.length} dívida(s) cadastrada(s). Quer que eu detalhe no painel de dívidas?`:'Nenhuma dívida cadastrada. Que bom!';
+ if(/cart[aã]o/.test(q))return cartoes.length?`Você tem ${cartoes.length} cartão(ões): ${cartoes.map(c=>c.nome).join(', ')}.`:'Nenhum cartão cadastrado.';
+ if(/oi|ol[aá]|bom dia|boa/.test(q))return 'Oi! Pergunta pra mim: como estão minhas despesas? Qual meu saldo? Como está meu investimento?';
+ return `Em ${d.mes}: entrou ${R$(d.rec)}, saiu ${R$(d.des)} e o saldo é ${R$(d.saldo)}. Pergunta de despesas, saldo, investimento, dívidas ou cartões que eu detalho.`;}
+function enviar(t){t=(t||inp.value).trim();if(!t)return;add(t,true);inp.value='';setTimeout(()=>add(responder(t)),350);}
+document.getElementById('fi-btn').onclick=()=>{const abrir=box.style.display!=='flex';box.style.display=abrir?'flex':'none';
+ if(abrir&&!msgs.children.length)add('Oi! Eu sou a Fi, sua assistente do Finanças MIL. Como posso ajudar?');};
+document.getElementById('fi-send').onclick=()=>enviar();
+inp.onkeydown=e=>{if(e.key==='Enter')enviar();};
+['Como estão minhas despesas?','Qual meu saldo?','Estou juntando dinheiro?','Como está meu investimento?'].forEach(c=>{
+ const b=document.createElement('button');b.textContent=c;b.onclick=()=>enviar(c);document.getElementById('fi-chips').appendChild(b);});
+})();
+</script>
 </body>
 </html>
