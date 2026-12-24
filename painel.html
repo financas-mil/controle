@@ -333,6 +333,9 @@
         .cartao-card-item.preto { background: linear-gradient(135deg, #1f1f1f 0%, #050505 100%); border-color: #333333; }
         .cartao-card-item.laranja { background: linear-gradient(135deg, #d35400 0%, #6e2c00 100%); border-color: #e67e22; }
         .cartao-card-item.vermelho { background: linear-gradient(135deg, #922b21 0%, #4a1414 100%); border-color: #c0392b; }
+        .cartao-card-item.amarelo { background: linear-gradient(135deg, #f7d117 0%, #d4a017 100%); border-color: #fde047; color: #1a2e6b; }
+        .cartao-card-item.amarelo .cc-brand,.cartao-card-item.amarelo .cc-limits-row,.cartao-card-item.amarelo .cc-fatura-label{color:rgba(26,46,107,0.8)}
+        .cartao-card-item.amarelo .cc-fatura-valor{color:#1a2e6b}
         .cartao-card-item.azul { background: linear-gradient(135deg, #0369a1 0%, #0f2942 100%); border-color: #38bdf8; }
 
         .cc-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
@@ -1491,6 +1494,7 @@
                         <label>Cor / Estilo</label>
                         <select id="cartao-cor" class="modal-input" style="padding-left:14px;" required>
                             <option value="roxo">Roxo (Nubank)</option>
+                            <option value="amarelo">Amarelo (Banco do Brasil)</option>
                             <option value="verde">Verde Escuro (Inter)</option>
                             <option value="preto">Preto (Black VIP)</option>
                             <option value="laranja">Laranja (Itaú)</option>
