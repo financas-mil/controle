@@ -749,6 +749,8 @@
                 <div class="projecao-info">
                     <h4>Projeção de Saldo para o Final do Mês</h4>
                     <div class="proj-val" id="projecao-saldo-val">R$ 0,00</div>
+                    <div style="height:8px; background:rgba(148,163,184,0.25); border-radius:999px; overflow:hidden; margin-top:10px; min-width:220px;"><div id="projecao-barra" style="height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#0284c7,#38bdf8); transition:width .5s;"></div></div>
+                    <div id="projecao-barra-texto" style="font-size:11px; color:var(--text-secondary); margin-top:5px;"></div>
                 </div>
                 <div style="font-size: 13px; color: var(--text-secondary); text-align: right; max-width: 280px;">
                     Estimativa baseada na sua média de gastos diários até o último dia deste mês.
@@ -3583,6 +3585,7 @@
             const saldoProjetadoFinal = (recEfetivadas + recPendentes) - (despEfetivadas + despPendentes);
 
             document.getElementById('projecao-saldo-val').innerText = formatarMoeda(saldoProjetadoFinal);
+            (function(){ const barra=document.getElementById('projecao-barra'); const txt=document.getElementById('projecao-barra-texto'); if(!barra) return; const totalRec=recEfetivadas+recPendentes; const pct=totalRec>0?Math.max(0,Math.min(100,(saldoProjetadoFinal/totalRec)*100)):0; barra.style.width=pct.toFixed(0)+'%'; barra.style.background=saldoProjetadoFinal>=0?'linear-gradient(90deg,#0284c7,#38bdf8)':'linear-gradient(90deg,#dc2626,#f87171)'; if(txt) txt.innerText=totalRec>0?('Estimativa: '+pct.toFixed(0)+'% da receita do mês sobra no final'):''; })();
             document.getElementById('total-receitas-val').innerText = formatarMoeda(recEfetivadas);
             document.getElementById('total-despesas-val').innerText = formatarMoeda(despEfetivadas);
 
