@@ -2170,6 +2170,7 @@
 
                 let porcentagemUsada = (totalFatura / c.limite) * 100;
                 if (porcentagemUsada > 100) porcentagemUsada = 100;
+                let limiteDisponivel = c.limite - totalFatura;
 
                 let iconeBandeira = '<i class="fa-solid fa-credit-card"></i>';
                 if (c.bandeira === 'mastercard') iconeBandeira = '<i class="fa-brands fa-cc-mastercard"></i>';
@@ -2205,7 +2206,7 @@
                         </div>
 
                         <div class="cc-limits-row">
-                            <span>Usado: ${porcentagemUsada.toFixed(0)}%</span>
+                            <span>Disponível: <strong>${formatarMoeda(limiteDisponivel)}</strong></span>
                             <span>Limite: ${formatarMoeda(c.limite)}</span>
                         </div>
 
