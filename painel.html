@@ -3597,8 +3597,39 @@
             window.location.href = "index.html";
         }
 
-        async function limparTodosDados() {
-            if (!confirm("Deseja apagar TODOS os seus dados da nuvem (lançamentos, cartões, gastos, dívidas, investimentos, metas e notas)? Sua conta continua existindo. Esta ação não pode ser desfeita.")) return;
+        function limparTodosDados() {
+            let m = document.getElementById('modal-zerar');
+            if (!m) {
+                m = document.createElement('div');
+                m.id = 'modal-zerar';
+                m.innerHTML = '<div class="mz-caixa" role="alertdialog" aria-modal="true" aria-labelledby="mz-titulo">' +
+                    '<div class="mz-icone">⚠️</div>' +
+                    '<h2 id="mz-titulo">Tem certeza?</h2>' +
+                    '<p>Você vai apagar <strong>TODOS os seus dados</strong>: lançamentos, cartões, gastos, dívidas, investimentos, metas e notas.</p>' +
+                    '<p class="mz-alerta">Essa ação não pode ser desfeita e os dados serão perdidos.</p>' +
+                    '<div class="mz-botoes">' +
+                    '<button type="button" class="mz-cancelar" onclick="fecharModalZerar()">Cancelar</button>' +
+                    '<button type="button" class="mz-confirmar" onclick="confirmarZerarDados()">Sim, apagar tudo</button>' +
+                    '</div></div>';
+                m.addEventListener('click', function(e){ if (e.target === m) fecharModalZerar(); });
+                document.body.appendChild(m);
+            }
+            m.style.display = 'flex';
+            const btn = m.querySelector('.mz-cancelar');
+            if (btn) btn.focus();
+        }
+
+        function fecharModalZerar() {
+            const m = document.getElementById('modal-zerar');
+            if (m) m.style.display = 'none';
+        }
+
+        document.addEventListener('keydown', function(e){
+            if (e.key === 'Escape') fecharModalZerar();
+        });
+
+        async function confirmarZerarDados() {
+            fecharModalZerar();
             lancamentos = []; cartoes = []; gastosCartoes = []; dividas = [];
             investDados = { dinheiroInvestido: 0, rendimentos: 0 };
             orcamentosMetas = {}; estadoNotas = '';
@@ -3657,5 +3688,17 @@ inp.onkeydown=e=>{if(e.key==='Enter')enviar();};
  const b=document.createElement('button');b.textContent=c;b.onclick=()=>enviar(c);document.getElementById('fi-chips').appendChild(b);});
 })();
 </script>
+<style>
+#modal-zerar{position:fixed;inset:0;background:rgba(2,6,23,.72);display:none;align-items:center;justify-content:center;z-index:10000;padding:18px}
+#modal-zerar .mz-caixa{background:#0b1326;border:1px solid #f87171;border-radius:20px;max-width:420px;width:100%;padding:26px 24px;text-align:center;color:#e2e8f0;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+#modal-zerar .mz-icone{font-size:42px;line-height:1;margin-bottom:10px}
+#modal-zerar h2{margin:0 0 12px;font-size:24px;color:#fff}
+#modal-zerar p{margin:0 0 10px;font-size:15px;line-height:1.55}
+#modal-zerar .mz-alerta{color:#fca5a5;font-weight:700}
+#modal-zerar .mz-botoes{display:flex;gap:12px;margin-top:20px}
+#modal-zerar button{flex:1;border:0;border-radius:12px;padding:14px 10px;font-size:15px;font-weight:800;cursor:pointer}
+#modal-zerar .mz-cancelar{background:#1e293b;color:#e2e8f0}
+#modal-zerar .mz-confirmar{background:#dc2626;color:#fff}
+</style>
 </body>
 </html>
