@@ -328,23 +328,58 @@
         </div>
     </div>
 
+
+    <!-- 4. TELA DE NOVA SENHA (link de recuperação) -->
+    <div id="card-nova-senha" class="login-card">
+        <div class="login-header-logo">
+            <img src="icon-192.png?v=3" alt="Finanças MIL" style="width:44px;height:44px;border-radius:12px;object-fit:cover;">
+            <div class="logo-premium-text">Finanças <span>MIL</span></div>
+        </div>
+        <div class="login-subtitle">Crie sua nova senha</div>
+        <div id="msg-erro-nova" class="login-erro-msg"></div>
+        <div id="msg-sucesso-nova" class="login-sucesso-msg"></div>
+        <div class="login-form-group">
+            <label>Nova senha</label>
+            <div class="login-input-wrapper">
+                <i class="fa-solid fa-lock icon-left"></i>
+                <input type="password" id="nova-senha" class="login-input" placeholder="Mínimo 8 caracteres, letras e números" autocomplete="new-password">
+            </div>
+        </div>
+        <div class="login-form-group">
+            <label>Repita a nova senha</label>
+            <div class="login-input-wrapper">
+                <i class="fa-solid fa-lock icon-left"></i>
+                <input type="password" id="nova-senha2" class="login-input" placeholder="Digite a senha de novo" autocomplete="new-password">
+            </div>
+        </div>
+        <button type="button" class="btn-login-submit" onclick="salvarNovaSenha()">Salvar Nova Senha</button>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         const SUPABASE_URL = 'https://ztjrjtplgwffsofhtone.supabase.co';
         const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_-Y2ysHQmhUbhh2J-T8W-7A_hgLd-YYV';
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-        // Se a pessoa clicar no link de recuperação de senha, pede a nova senha
-        supabaseClient.auth.onAuthStateChange(async (evento) => {
+        // Se a pessoa clicar no link de recuperação, mostra a tela de nova senha no padrão do sistema
+        let emRecuperacao = window.location.hash.includes('type=recovery');
+        supabaseClient.auth.onAuthStateChange((evento) => {
             if (evento === 'PASSWORD_RECOVERY') {
-                const novaSenha = prompt('Digite sua nova senha (mínimo 8 caracteres, com letras e números):');
-                if (novaSenha) {
-                    const { error } = await supabaseClient.auth.updateUser({ password: novaSenha });
-                    if (error) alert('Não consegui trocar a senha: ' + error.message);
-                    else { alert('Senha trocada com sucesso! Você já pode entrar.'); window.location.href = 'painel.html'; }
-                }
+                emRecuperacao = true;
+                alternarTelaLogin('card-nova-senha');
             }
         });
+
+        async function salvarNovaSenha() {
+            const novaSenha = document.getElementById('nova-senha').value;
+            const repetida = document.getElementById('nova-senha2').value;
+            if (!novaSenha || novaSenha.length < 8 || !/[A-Za-z]/.test(novaSenha) || !/[0-9]/.test(novaSenha)) return exibirMsg('msg-erro-nova', 'A nova senha precisa ter no mínimo 8 caracteres, com letras e números.');
+            if (novaSenha !== repetida) return exibirMsg('msg-erro-nova', 'As duas senhas não são iguais. Confira e tente de novo.');
+            const { error } = await supabaseClient.auth.updateUser({ password: novaSenha });
+            if (error) return exibirMsg('msg-erro-nova', 'Não consegui trocar a senha: ' + traduzirErroAuth(error.message));
+            exibirMsg('msg-sucesso-nova', 'Senha trocada com sucesso! Entrando no sistema...', 'sucesso');
+            setTimeout(() => { window.location.href = 'painel.html'; }, 1200);
+        }
 
         window.addEventListener('DOMContentLoaded', async () => {
             // Apaga a senha antiga guardada em texto puro (versão local)
@@ -352,6 +387,7 @@
             sessionStorage.removeItem('financas_mil_auth');
 
             const { data: { session } } = await supabaseClient.auth.getSession();
+            if (emRecuperacao) { alternarTelaLogin('card-nova-senha'); return; }
             if (session) { window.location.href = 'painel.html'; return; }
 
             const emailSalvo = localStorage.getItem('financas_mil_email_login') || localStorage.getItem('financas_mil_email');
