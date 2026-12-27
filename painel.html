@@ -1721,6 +1721,7 @@
 
         // ===== Supabase: estado, mapeamento e sincronização =====
         let usuarioAtual = null;
+        let acessoLiberadoAtual = false;
         let perfilAtual = { nome: '', email: '', celular: '', foto: '' };
         let estadoNotas = '';
         let snapshotNuvem = { lancamentos: {}, cartoes: {}, gastos_cartoes: {}, dividas: {}, configuracoes: '' };
@@ -1869,6 +1870,7 @@
             // Perfil: cria na primeira entrada a partir do cadastro/dados locais
             if (rPerfil.data) {
                 perfilAtual = { nome: rPerfil.data.nome || '', email: rPerfil.data.email || usuarioAtual.email, celular: rPerfil.data.celular || '', foto: rPerfil.data.foto || '' };
+                acessoLiberadoAtual = !!rPerfil.data.acesso_liberado;
             } else {
                 const meta = usuarioAtual.user_metadata || {};
                 perfilAtual = {
@@ -1899,6 +1901,31 @@
             }
         }
 
+        function verificarAcessoTeste() {
+            const corte = new Date('2026-12-28T00:00:00-03:00');
+            const criado = new Date(usuarioAtual.created_at);
+            if (acessoLiberadoAtual || criado < corte) return;
+            const fimTeste = new Date(criado.getTime() + 7 * 24 * 60 * 60 * 1000);
+            const agora = new Date();
+            if (agora <= fimTeste) {
+                const dias = Math.ceil((fimTeste - agora) / (24 * 60 * 60 * 1000));
+                const aviso = document.createElement('div');
+                aviso.textContent = '🎁 Teste grátis: faltam ' + dias + (dias === 1 ? ' dia' : ' dias') + ' para acabar.';
+                aviso.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9998;background:#0284c7;color:#fff;text-align:center;padding:8px 12px;font-size:13px;font-weight:700';
+                document.body.appendChild(aviso);
+                return;
+            }
+            const tela = document.createElement('div');
+            tela.innerHTML = '<div style="background:#0b1326;border:1px solid #38bdf8;border-radius:20px;max-width:420px;width:100%;padding:32px 26px;text-align:center;color:#e2e8f0">' +
+                '<div style="font-size:44px">💙</div>' +
+                '<h2 style="margin:10px 0;color:#fff">Seu teste grátis acabou</h2>' +
+                '<p style="line-height:1.55">Foram 7 dias para conhecer o Finanças MIL. Seus dados continuam guardados.</p>' +
+                '<p style="line-height:1.55">Para continuar usando, adquira o acesso com quem te apresentou o sistema.</p>' +
+                '<button onclick="fazerLogoutReal()" style="margin-top:16px;background:#0284c7;color:#fff;border:0;border-radius:12px;padding:13px 26px;font-size:15px;font-weight:800;cursor:pointer">Sair</button></div>';
+            tela.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,.92);display:flex;align-items:center;justify-content:center;z-index:10001;padding:18px';
+            document.body.appendChild(tela);
+        }
+
         window.addEventListener('DOMContentLoaded', async () => {
             const { data: { session } } = await supabaseClient.auth.getSession();
             if (!session) { window.location.replace('index.html'); return; }
@@ -1910,6 +1937,7 @@
                 carregarCacheLocal();
                 alert('Não consegui carregar seus dados da nuvem. Verifique se o SQL foi colado no Supabase. Mostrando os dados guardados neste aparelho.');
             }
+            verificarAcessoTeste();
             document.documentElement.style.visibility = '';
 
             const isLight = localStorage.getItem('financas_mil_theme') === 'light';
