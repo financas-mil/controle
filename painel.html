@@ -40,6 +40,7 @@
 
         // Esconde a tela até confirmar o login no Supabase (evita mostrar dados sem sessão)
         document.documentElement.style.visibility = 'hidden';
+        if (window.location.pathname.endsWith('painel.html')) history.replaceState(null, '', window.location.pathname.replace('painel.html', ''));
         setTimeout(() => { document.documentElement.style.visibility = ''; }, 10000);
     </script>
 
@@ -1928,7 +1929,7 @@
 
         window.addEventListener('DOMContentLoaded', async () => {
             const { data: { session } } = await supabaseClient.auth.getSession();
-            if (!session) { window.location.replace('index.html'); return; }
+            if (!session) { window.location.replace('./'); return; }
             usuarioAtual = session.user;
             try {
                 await carregarDadosNuvem();

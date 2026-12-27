@@ -362,6 +362,7 @@
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
         // Se a pessoa clicar no link de recuperação, mostra a tela de nova senha no padrão do sistema
+        if (window.location.pathname.endsWith('index.html')) history.replaceState(null, '', window.location.pathname.replace('index.html', '') + window.location.hash);
         let emRecuperacao = window.location.hash.includes('type=recovery');
         supabaseClient.auth.onAuthStateChange((evento) => {
             if (evento === 'PASSWORD_RECOVERY') {
