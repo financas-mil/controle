@@ -2139,6 +2139,11 @@
             renderizarCartoesPagina();
         }
 
+        function alternarGastosCartao(id) {
+            const sec = document.getElementById('gastos-cartao-' + id);
+            if (sec) sec.style.display = sec.style.display === 'none' ? 'block' : 'none';
+        }
+
         function renderizarCartoesPagina() {
             document.getElementById('mes-cartao-texto').innerText = `${nomesMesesCapital[mesCartaoExibicao]} ${anoCartaoExibicao}`;
             const container = document.getElementById('container-conteudo-cartoes');
@@ -2182,10 +2187,10 @@
                 wrapper.className = 'cartao-area-wrapper';
 
                 wrapper.innerHTML = `
-                    <div class="cartao-card-item ${corCard}">
+                    <div class="cartao-card-item ${corCard}" onclick="alternarGastosCartao(${c.id})" style="cursor:pointer" title="Toque para ver as despesas">
                         <div class="cc-actions-overlay">
-                            <button class="btn-action-table btn-edit" style="color:#fff;" onclick="abrirModalEditarCartao(${c.id})" title="Editar Cartão"><i class="fa-solid fa-pen"></i></button>
-                            <button class="btn-action-table btn-delete" style="color:#ff6b6b;" onclick="excluirCartao(${c.id})" title="Excluir Cartão"><i class="fa-solid fa-trash"></i></button>
+                            <button class="btn-action-table btn-edit" style="color:#fff;" onclick="event.stopPropagation(); abrirModalEditarCartao(${c.id})" title="Editar Cartão"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn-action-table btn-delete" style="color:#ff6b6b;" onclick="event.stopPropagation(); excluirCartao(${c.id})" title="Excluir Cartão"><i class="fa-solid fa-trash"></i></button>
                         </div>
 
                         <div class="cc-top">
@@ -2214,9 +2219,10 @@
                             <span>Fechamento: Dia ${c.fechamento}</span>
                             <span>Vencimento: Dia ${c.vencimento}</span>
                         </div>
+                        <div style="text-align:center;font-size:11px;opacity:.85;margin-top:6px">👆 Toque no cartão para ver as despesas</div>
                     </div>
 
-                    <div class="cartao-gastos-section">
+                    <div class="cartao-gastos-section" id="gastos-cartao-${c.id}" style="display:none">
                         <div class="cartao-gastos-header">
                             <span>Últimos Lançamentos</span>
                             <div class="cartao-botoes-acao">
@@ -2225,7 +2231,7 @@
                         </div>
                         <div style="margin-top: 6px;">
                             ${gastosDesteCartaoMes.length === 0 ? '<p style="font-size:11px; color:var(--text-secondary);">Nenhum gasto neste mês</p>' :
-                                gastosDesteCartaoMes.slice(0, 4).map(g => `
+                                gastosDesteCartaoMes.map(g => `
                                     <div style="display:flex; justify-content:space-between; font-size:12px; padding:6px 0; border-bottom:1px solid var(--sidebar-border);">
                                         <span><strong>${g.descricao}</strong></span>
                                         <span style="color:var(--red-main); font-weight:700;">${formatarMoeda(g.valor)}</span>
