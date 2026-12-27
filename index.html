@@ -321,7 +321,25 @@
             </div>
         </div>
 
-        <button type="button" class="btn-login-submit" onclick="enviarRecuperacao()">Enviar Link de Recuperação</button>
+        <button type="button" class="btn-login-submit" onclick="enviarRecuperacao()">Enviar Código de Recuperação</button>
+
+        <div id="rec-codigo-area" style="display:none; margin-top:18px;">
+            <div class="login-form-group">
+                <label>Código recebido no e-mail</label>
+                <div class="login-input-wrapper">
+                    <i class="fa-solid fa-key icon-left"></i>
+                    <input type="text" id="rec-codigo" class="login-input" placeholder="Digite o código" inputmode="numeric" autocomplete="one-time-code">
+                </div>
+            </div>
+            <div class="login-form-group">
+                <label>Nova senha</label>
+                <div class="login-input-wrapper">
+                    <i class="fa-solid fa-lock icon-left"></i>
+                    <input type="password" id="rec-nova-senha" class="login-input" placeholder="Mínimo 8 caracteres, letras e números" autocomplete="new-password">
+                </div>
+            </div>
+            <button type="button" class="btn-login-submit" onclick="trocarSenhaComCodigo()">Trocar Senha com o Código</button>
+        </div>
 
         <div class="login-footer-text">
             Lembrou a senha? <span class="login-link" onclick="alternarTelaLogin('card-login')">Voltar ao Login</span>
@@ -492,7 +510,23 @@
                 redirectTo: window.location.origin + window.location.pathname
             });
             if (error) return exibirMsg('msg-erro-rec', 'Não consegui enviar: ' + traduzirErroAuth(error.message));
-            exibirMsg('msg-sucesso-rec', 'Se este e-mail tiver conta, enviamos um link para você criar uma nova senha. Confira sua caixa de entrada e o spam.', 'sucesso');
+            document.getElementById('rec-codigo-area').style.display = 'block';
+            exibirMsg('msg-sucesso-rec', 'Se este e-mail tiver conta, enviamos um código para você criar uma nova senha. Confira sua caixa de entrada e o spam, digite o código abaixo.', 'sucesso');
+        }
+
+        async function trocarSenhaComCodigo() {
+            const emailDigitado = document.getElementById('rec-email').value.trim().toLowerCase();
+            const codigo = document.getElementById('rec-codigo').value.trim();
+            const novaSenha = document.getElementById('rec-nova-senha').value;
+            if (!emailDigitado) return exibirMsg('msg-erro-rec', 'Por favor, digite seu e-mail cadastrado.');
+            if (!codigo) return exibirMsg('msg-erro-rec', 'Digite o código que chegou no seu e-mail.');
+            if (!novaSenha || novaSenha.length < 8 || !/[A-Za-z]/.test(novaSenha) || !/[0-9]/.test(novaSenha)) return exibirMsg('msg-erro-rec', 'A nova senha precisa ter no mínimo 8 caracteres, com letras e números.');
+            const { error: erroCodigo } = await supabaseClient.auth.verifyOtp({ email: emailDigitado, token: codigo, type: 'recovery' });
+            if (erroCodigo) return exibirMsg('msg-erro-rec', 'Código inválido ou vencido. Confira o código ou peça um novo.');
+            const { error } = await supabaseClient.auth.updateUser({ password: novaSenha });
+            if (error) return exibirMsg('msg-erro-rec', 'Não consegui trocar a senha: ' + traduzirErroAuth(error.message));
+            exibirMsg('msg-sucesso-rec', 'Senha trocada com sucesso! Você já pode entrar.', 'sucesso');
+            setTimeout(() => { window.location.href = 'painel.html'; }, 1200);
         }
 
         function verificarEnter(event, contexto) {
