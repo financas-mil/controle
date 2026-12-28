@@ -1859,6 +1859,20 @@
             syncTimer = setTimeout(sincronizarNuvem, 400);
         }
 
+        // Correção 28/12/2026: gasto de cartão era lançado também como despesa paga
+        // no extrato, baixando o saldo antes do pagamento da fatura. Remove esses
+        // lançamentos duplicados antigos (um para cada gasto de cartão correspondente).
+        function removerDuplicadosCartao() {
+            let removidos = 0;
+            gastosCartoes.forEach(g => {
+                const cartaoObj = cartoes.find(c => c.id === g.cartaoId);
+                const nomeCartao = cartaoObj ? cartaoObj.nome : 'Cartão';
+                const idx = lancamentos.findIndex(l => l.tipo === 'Despesa' && l.valor === g.valor && l.data === g.data && l.descricao === nomeCartao + ': ' + g.descricao);
+                if (idx >= 0) { lancamentos.splice(idx, 1); removidos++; }
+            });
+            return removidos;
+        }
+
         async function carregarDadosNuvem() {
             const consultas = await Promise.all([
                 supabaseClient.from('lancamentos').select('*').eq('user_id', usuarioAtual.id),
@@ -1895,7 +1909,8 @@
                 }
                 localStorage.setItem(chaveMigracao, 'true');
                 registrarSnapshot();
-                cacheLocal();
+                if (removerDuplicadosCartao() > 0) salvarBancoLocal();
+                else cacheLocal();
             }
 
             // Perfil: cria na primeira entrada a partir do cadastro/dados locais
@@ -2353,11 +2368,9 @@
 
             if (!cartaoId || !descricao || isNaN(valor) || valor <= 0 || !data || !categoria) return;
 
+            // Gasto no cartão fica só na fatura: não entra no extrato nem baixa o saldo.
+            // A despesa entra quando a fatura for paga.
             gastosCartoes.push({ id: Date.now(), cartaoId, descricao, valor, data, hora: horaAtual, categoria });
-            const cartaoObj = cartoes.find(c => c.id === cartaoId);
-            const nomeCartao = cartaoObj ? cartaoObj.nome : 'Cartão';
-
-            lancamentos.push({ id: Date.now() + 1, descricao: `${nomeCartao}: ${descricao}`, valor, data, hora: horaAtual, categoria, tipo: 'Despesa', status: 'Pago' });
 
             salvarBancoLocal();
             fecharModal('modal-gasto-cartao');
@@ -2447,7 +2460,6 @@
 
             for (let t of transacoesProcessadasPDFTemp) {
                 gastosCartoes.push({ id: Date.now() + Math.floor(Math.random() * 100000), cartaoId, descricao: t.descricao, valor: t.valor, data: t.data, hora: horaAtual, categoria: t.categoria });
-                lancamentos.push({ id: Date.now() + Math.floor(Math.random() * 100000), descricao: `${nomeCartao}: ${t.descricao}`, valor: t.valor, data: t.data, hora: horaAtual, categoria: t.categoria, tipo: 'Despesa', status: 'Pago' });
             }
 
             salvarBancoLocal();
