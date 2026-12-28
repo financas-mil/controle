@@ -986,7 +986,7 @@
                 </div>
             </div>
 
-            <div style="text-align:center; padding:22px 10px 8px; font-size:12.5px; color:var(--text-secondary); line-height:1.7;">
+            <div id="rodape-painel" style="text-align:center; padding:22px 10px 8px; font-size:12.5px; color:var(--text-secondary); line-height:1.7;">
                 Finanças MIL © 2026 - Todos os direitos reservados<br>
                 Privacidade &nbsp;·&nbsp; <a href="mailto:suporte@financasmil.com.br" style="color:var(--text-secondary); text-decoration:none;">suporte@financasmil.com.br</a> &nbsp;·&nbsp; <a href="https://wa.me/5585999381818?text=Ol%C3%A1!%20Preciso%20de%20suporte%20no%20Finan%C3%A7as%20MIL." target="_blank" rel="noopener" style="color:#25d366; text-decoration:none; font-weight:700;"><i class="fa-brands fa-whatsapp"></i> Suporte no WhatsApp</a>
             </div>
@@ -1407,6 +1407,7 @@
                 <div style="display: flex; align-items: center; gap: 12px; margin-top: 6px;">
                     <div id="cfg-foto-preview" style="width: 46px; height: 46px; border-radius: 50%; background-color: var(--gray-soft); background-size: cover; background-position: center; border: 2px solid var(--sidebar-border); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--text-main); flex-shrink: 0;">CC</div>
                     <input type="file" id="cfg-foto" class="modal-input" accept="image/*" style="padding: 8px 12px; font-size: 12px;" onchange="carregarPreviewFoto(event)">
+                    <button type="button" onclick="removerFotoPerfil()" style="background:transparent;border:1px solid var(--sidebar-border);color:var(--text-secondary);border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">Remover foto</button>
                 </div>
             </div>
             <div class="modal-form-group">
@@ -1753,6 +1754,7 @@
             catch (e) { return padrao; }
         }
         function cacheLocal() {
+            if (usuarioAtual) localStorage.setItem('financas_mil_cache_owner', usuarioAtual.id);
             localStorage.setItem('financas_mil_lancamentos', JSON.stringify(lancamentos));
             localStorage.setItem('financas_mil_cartoes', JSON.stringify(cartoes));
             localStorage.setItem('financas_mil_gastos_cartoes', JSON.stringify(gastosCartoes));
@@ -1762,6 +1764,13 @@
             localStorage.setItem('financas_mil_notas', estadoNotas || '');
         }
         function carregarCacheLocal() {
+            // Cache de outra conta neste aparelho nao pode entrar nesta conta
+            if (usuarioAtual && localStorage.getItem('financas_mil_cache_owner') !== usuarioAtual.id) {
+                lancamentos = []; cartoes = []; gastosCartoes = []; dividas = [];
+                investDados = { dinheiroInvestido: 0, rendimentos: 0 };
+                orcamentosMetas = {}; estadoNotas = '';
+                return;
+            }
             lancamentos = lerLocal('financas_mil_lancamentos', []);
             cartoes = lerLocal('financas_mil_cartoes', []);
             gastosCartoes = lerLocal('financas_mil_gastos_cartoes', []);
@@ -1895,16 +1904,17 @@
             } else {
                 const meta = usuarioAtual.user_metadata || {};
                 perfilAtual = {
-                    nome: meta.nome || localStorage.getItem('financas_mil_nome') || '',
+                    nome: meta.nome || '',
                     email: usuarioAtual.email,
-                    celular: meta.celular || localStorage.getItem('financas_mil_celular') || '',
-                    foto: localStorage.getItem('financas_mil_foto') || ''
+                    celular: meta.celular || '',
+                    foto: ''
                 };
                 await supabaseClient.from('profiles').upsert({ id: usuarioAtual.id, ...perfilAtual }, { onConflict: 'id' });
             }
             localStorage.setItem('financas_mil_nome', perfilAtual.nome || '');
             localStorage.setItem('financas_mil_email', perfilAtual.email || '');
             if (perfilAtual.foto) localStorage.setItem('financas_mil_foto', perfilAtual.foto);
+            else localStorage.removeItem('financas_mil_foto');
             localStorage.removeItem('financas_mil_senha_login');
         }
 
@@ -1932,8 +1942,10 @@
                 const dias = Math.ceil((fimTeste - agora) / (24 * 60 * 60 * 1000));
                 const aviso = document.createElement('div');
                 aviso.textContent = '🎁 Teste grátis: faltam ' + dias + (dias === 1 ? ' dia' : ' dias') + ' para acabar.';
-                aviso.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9998;background:#0284c7;color:#fff;text-align:center;padding:8px 12px;font-size:13px;font-weight:700';
-                document.body.appendChild(aviso);
+                aviso.style.cssText = 'display:inline-block;background:#0284c7;color:#fff;text-align:center;padding:8px 16px;margin:0 auto 12px;border-radius:999px;font-size:13px;font-weight:700';
+                const rodape = document.getElementById('rodape-painel');
+                if (rodape) { rodape.insertBefore(aviso, rodape.firstChild); rodape.insertBefore(document.createElement('br'), aviso.nextSibling); }
+                else document.body.appendChild(aviso);
                 return;
             }
             const tela = document.createElement('div');
@@ -3286,8 +3298,15 @@
             reader.readAsDataURL(file);
         }
 
+        function removerFotoPerfil() {
+            fotoPerfilTemp = '';
+            const prev = document.getElementById('cfg-foto-preview');
+            prev.style.backgroundImage = 'none'; prev.innerText = 'CC';
+            document.getElementById('cfg-foto').value = '';
+        }
+
         function abrirModalConfiguracoes() {
-            fotoPerfilTemp = perfilAtual.foto || localStorage.getItem('financas_mil_foto') || '';
+            fotoPerfilTemp = perfilAtual.foto || '';
             const prev = document.getElementById('cfg-foto-preview');
             if (fotoPerfilTemp) { prev.style.backgroundImage = `url('${fotoPerfilTemp}')`; prev.innerText = ''; }
             else { prev.style.backgroundImage = 'none'; prev.innerText = 'CC'; }
@@ -3298,10 +3317,11 @@
         async function salvarConfiguracoesUsuario() {
             perfilAtual.nome = document.getElementById('cfg-nome').value;
             perfilAtual.email = document.getElementById('cfg-email').value;
-            if (fotoPerfilTemp) perfilAtual.foto = fotoPerfilTemp;
+            perfilAtual.foto = fotoPerfilTemp || '';
             localStorage.setItem('financas_mil_nome', perfilAtual.nome);
             localStorage.setItem('financas_mil_email', perfilAtual.email);
             if (perfilAtual.foto) localStorage.setItem('financas_mil_foto', perfilAtual.foto);
+            else localStorage.removeItem('financas_mil_foto');
             if (usuarioAtual) {
                 const { error } = await supabaseClient.from('profiles').upsert({ id: usuarioAtual.id, ...perfilAtual }, { onConflict: 'id' });
                 if (error) alert('Não consegui salvar o perfil na nuvem: ' + error.message);
@@ -3311,9 +3331,9 @@
         }
 
         function carregarPerfilUsuario() {
-            const nomeSalvo = perfilAtual.nome || localStorage.getItem('financas_mil_nome') || 'Usuário';
-            const emailSalvo = perfilAtual.email || (usuarioAtual ? usuarioAtual.email : '') || localStorage.getItem('financas_mil_email') || '';
-            const fotoSalva = perfilAtual.foto || localStorage.getItem('financas_mil_foto') || '';
+            const nomeSalvo = perfilAtual.nome || 'Usuário';
+            const emailSalvo = perfilAtual.email || (usuarioAtual ? usuarioAtual.email : '');
+            const fotoSalva = perfilAtual.foto || '';
 
             document.getElementById('drop-nome-usuario').innerText = nomeSalvo;
             document.getElementById('drop-email-email').innerText = emailSalvo;
