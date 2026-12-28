@@ -667,7 +667,7 @@
             </div>
 
             <div class="section-tag">FERRAMENTAS</div>
-            <div class="menu-item" onclick="abrirModalOrcamentos()">
+            <div class="menu-item" id="nav-metas" onclick="abrirModalOrcamentos()">
                 <div class="menu-item-inner"><i class="fa-solid fa-bullseye"></i> Metas e Orçamentos</div>
             </div>
             <div class="menu-item" onclick="abrirModalCalculadora()">
@@ -1744,6 +1744,7 @@
         // ===== Supabase: estado, mapeamento e sincronização =====
         let usuarioAtual = null;
         let acessoLiberadoAtual = false;
+        let emTesteGratis = false;
         let perfilAtual = { nome: '', email: '', celular: '', foto: '' };
         let estadoNotas = '';
         let snapshotNuvem = { lancamentos: {}, cartoes: {}, gastos_cartoes: {}, dividas: {}, configuracoes: '' };
@@ -1932,6 +1933,23 @@
             }
         }
 
+        function mostrarCadeadoTeste(recurso) {
+            let tela = document.getElementById('tela-cadeado-teste');
+            if (!tela) {
+                tela = document.createElement('div');
+                tela.id = 'tela-cadeado-teste';
+                tela.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,.85);display:flex;align-items:center;justify-content:center;z-index:10002;padding:18px';
+                document.body.appendChild(tela);
+            }
+            tela.innerHTML = '<div style="background:#0b1326;border:1px solid #38bdf8;border-radius:20px;max-width:420px;width:100%;padding:32px 26px;text-align:center;color:#e2e8f0">' +
+                '<div style="font-size:44px">🔒</div>' +
+                '<h2 style="margin:10px 0;color:#fff">' + recurso + ' é do pacote completo</h2>' +
+                '<p style="line-height:1.55">No teste grátis você já usa os lançamentos, os gráficos e um cartão. Para desbloquear tudo, adquira o Finanças MIL completo.</p>' +
+                '<a href="https://wa.me/5585999381818?text=' + encodeURIComponent('Olá! Estou no teste grátis do Finanças MIL e quero adquirir o pacote completo.') + '" target="_blank" rel="noopener" style="display:block;margin-top:18px;background:#25d366;color:#fff;text-decoration:none;border-radius:12px;padding:14px 26px;font-size:16px;font-weight:800"><i class="fa-brands fa-whatsapp"></i> Adquirir pelo WhatsApp</a>' +
+                '<button onclick="document.getElementById(\'tela-cadeado-teste\').style.display=\'none\'" style="margin-top:14px;background:#0284c7;color:#fff;border:0;border-radius:12px;padding:13px 26px;font-size:15px;font-weight:800;cursor:pointer">Voltar ao teste</button></div>';
+            tela.style.display = 'flex';
+        }
+
         function verificarAcessoTeste() {
             const corte = new Date('2026-12-28T00:00:00-03:00');
             const criado = new Date(usuarioAtual.created_at);
@@ -1939,6 +1957,11 @@
             const fimTeste = new Date(criado.getTime() + 7 * 24 * 60 * 60 * 1000);
             const agora = new Date();
             if (agora <= fimTeste) {
+                emTesteGratis = true;
+                ['nav-balanco-anual','nav-investimentos','nav-dividas','nav-metas'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el && !el.dataset.cadeado) { el.dataset.cadeado = '1'; el.querySelector('.menu-item-inner').innerHTML += ' 🔒'; }
+                });
                 const dias = Math.ceil((fimTeste - agora) / (24 * 60 * 60 * 1000));
                 const aviso = document.createElement('div');
                 aviso.textContent = '🎁 Teste grátis: faltam ' + dias + (dias === 1 ? ' dia' : ' dias') + ' para acabar.';
@@ -2045,6 +2068,11 @@
         }
 
         function trocarAba(aba) {
+            if (emTesteGratis && ['balanco-anual','investimentos','dividas'].includes(aba)) {
+                mostrarCadeadoTeste({ 'balanco-anual': 'O Balanço Anual', 'investimentos': 'Investimentos', 'dividas': 'Dívidas' }[aba]);
+                if (window.innerWidth <= 768) document.querySelector('aside').classList.remove('aberto');
+                return;
+            }
             document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
 
@@ -2138,6 +2166,7 @@
         }
 
         function abrirModalNovoCartao() {
+            if (emTesteGratis && cartoes.length >= 1) { mostrarCadeadoTeste('Cartões extras'); return; }
             document.getElementById('cartao-edit-id').value = '';
             document.getElementById('form-novo-cartao').reset();
             document.getElementById('modal-cartao-titulo').innerHTML = '<i class="fa-solid fa-credit-card" style="color: var(--azul-marca);"></i> Adicionar Cartão';
@@ -3091,6 +3120,7 @@
         }
 
         function abrirModalOrcamentos() {
+            if (emTesteGratis) { mostrarCadeadoTeste('Metas e Orçamentos'); return; }
             const container = document.getElementById('lista-inputs-orcamentos');
             container.innerHTML = '';
             categoriasListaFixa.forEach(cat => {
@@ -3752,8 +3782,8 @@ function responder(q){q=q.toLowerCase();const d=dados();
  if(/despesa|gasto|gastei/.test(q))return `Em ${d.mes} você gastou ${R$(d.des)}.`+(d.top?` O maior gasto foi em ${d.top[0]}, ${R$(d.top[1])}.`:'');
  if(/saldo|sobr|junt|guard/.test(q))return d.saldo>=0?`Seu saldo de ${d.mes} está positivo: ${R$(d.saldo)}. Você está conseguindo juntar, parabéns!`:`Seu saldo de ${d.mes} está negativo em ${R$(-d.saldo)}. Vamos olhar os gastos juntos?`;
  if(/receita|ganhei|sal[aá]rio|entrou/.test(q))return `Em ${d.mes} entrou ${R$(d.rec)} de receitas.`;
- if(/invest/.test(q))return `Você tem ${R$(investDados.dinheiroInvestido)} investido, com ${R$(investDados.rendimentos)} de rendimentos.`;
- if(/d[ií]vida/.test(q))return dividas.length?`Você tem ${dividas.length} dívida(s) cadastrada(s). Quer que eu detalhe no painel de dívidas?`:'Nenhuma dívida cadastrada. Que bom!';
+ if(/invest/.test(q))return emTesteGratis?'Investimentos faz parte do pacote completo 🔒 No teste eu te ajudo com despesas, saldo e receitas. Quer desbloquear tudo? Fala com a gente no WhatsApp pelo rodapé do painel.': `Você tem ${R$(investDados.dinheiroInvestido)} investido, com ${R$(investDados.rendimentos)} de rendimentos.`;
+ if(/d[ií]vida/.test(q))return emTesteGratis?'Dívidas faz parte do pacote completo 🔒 No teste eu te ajudo com despesas, saldo e receitas. Quer desbloquear tudo? Fala com a gente no WhatsApp pelo rodapé do painel.': dividas.length?`Você tem ${dividas.length} dívida(s) cadastrada(s). Quer que eu detalhe no painel de dívidas?`:'Nenhuma dívida cadastrada. Que bom!';
  if(/cart[aã]o/.test(q))return cartoes.length?`Você tem ${cartoes.length} cartão(ões): ${cartoes.map(c=>c.nome).join(', ')}.`:'Nenhum cartão cadastrado.';
  if(/oi|ol[aá]|bom dia|boa/.test(q))return 'Oi! Pergunta pra mim: como estão minhas despesas? Qual meu saldo? Como está meu investimento?';
  return `Em ${d.mes}: entrou ${R$(d.rec)}, saiu ${R$(d.des)} e o saldo é ${R$(d.saldo)}. Pergunta de despesas, saldo, investimento, dívidas ou cartões que eu detalho.`;}
