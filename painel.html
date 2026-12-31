@@ -3815,10 +3815,12 @@
         function alternarMenuDropdown(e) { e.stopPropagation(); document.getElementById('menu-usuario-dropdown').classList.toggle('active'); }
         function fecharDropdown() { document.getElementById('menu-usuario-dropdown').classList.remove('active'); }
 
-        function fazerLogoutReal() {
-            // Sair na hora: salva em segundo plano e já volta pra tela de entrada.
+        async function fazerLogoutReal() {
+            // Sair de verdade e rápido: encerra a sessão guardada no aparelho.
             try { sincronizarNuvem(); } catch(e) {}
-            try { supabaseClient.auth.signOut(); } catch(e) {}
+            try { await Promise.race([supabaseClient.auth.signOut({ scope: 'local' }), new Promise(r => setTimeout(r, 800))]); } catch(e) {}
+            // Limpa qualquer sessão que tenha sobrado guardada
+            Object.keys(localStorage).filter(k => k.includes('auth-token') || k.startsWith('sb-')).forEach(k => localStorage.removeItem(k));
             sessionStorage.removeItem('financas_mil_auth');
             localStorage.removeItem('financas_mil_senha_login');
             window.location.replace('./');
