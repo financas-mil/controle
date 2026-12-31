@@ -3790,13 +3790,13 @@
         function alternarMenuDropdown(e) { e.stopPropagation(); document.getElementById('menu-usuario-dropdown').classList.toggle('active'); }
         function fecharDropdown() { document.getElementById('menu-usuario-dropdown').classList.remove('active'); }
 
-        async function fazerLogoutReal() {
-            // Sair rápido: não espera a sincronização travar a tela.
-            try { await Promise.race([sincronizarNuvem(), new Promise(r => setTimeout(r, 1200))]); } catch(e) {}
-            try { await Promise.race([supabaseClient.auth.signOut(), new Promise(r => setTimeout(r, 1200))]); } catch(e) {}
+        function fazerLogoutReal() {
+            // Sair na hora: salva em segundo plano e já volta pra tela de entrada.
+            try { sincronizarNuvem(); } catch(e) {}
+            try { supabaseClient.auth.signOut(); } catch(e) {}
             sessionStorage.removeItem('financas_mil_auth');
             localStorage.removeItem('financas_mil_senha_login');
-            window.location.href = "index.html";
+            window.location.replace('./');
         }
 
         function limparTodosDados() {
