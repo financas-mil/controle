@@ -993,6 +993,19 @@
     </main>
 
     <!-- MODAL NOVA DÍVIDA -->
+
+    <div class="modal-overlay" id="modal-pagar-fatura">
+        <div class="modal-container" style="max-width:420px;text-align:center;">
+            <div style="width:64px;height:64px;margin:6px auto 14px;border-radius:50%;background:linear-gradient(135deg,#059669,#10b981);display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;"><i class="fa-solid fa-credit-card"></i></div>
+            <h3 style="margin:0 0 8px;">Pagar fatura</h3>
+            <p id="pagar-fatura-texto" style="color:var(--text-secondary);font-size:14px;line-height:1.5;margin:0 0 20px;"></p>
+            <div style="display:flex;gap:10px;">
+                <button type="button" onclick="fecharModal('modal-pagar-fatura')" style="flex:1;padding:13px;border-radius:12px;border:1px solid var(--sidebar-border);background:var(--gray-soft);color:var(--text-main);font-weight:700;cursor:pointer;">Cancelar</button>
+                <button type="button" id="btn-confirmar-pagar-fatura" onclick="confirmarPagarFatura()" style="flex:1;padding:13px;border-radius:12px;border:none;background:linear-gradient(135deg,#059669,#10b981);color:#fff;font-weight:800;cursor:pointer;">Pagar fatura</button>
+            </div>
+        </div>
+    </div>
+
     <div class="modal-overlay" id="modal-nova-divida">
         <div class="modal-container" style="max-width: 520px;">
             <div class="modal-header">
@@ -2368,6 +2381,7 @@
         }
 
 
+        let faturaPendentePagamento = null;
         function pagarFaturaCartao(cartaoId) {
             const cartao = cartoes.find(c => c.id === cartaoId);
             if (!cartao) return;
@@ -2376,20 +2390,32 @@
                 return g.cartaoId === cartaoId && dt.getMonth() === mesCartaoExibicao && dt.getFullYear() === anoCartaoExibicao;
             });
             const total = gastosMes.reduce((acc, g) => acc + g.valor, 0);
-            if (total <= 0) { alert('Não há fatura para pagar neste mês.'); return; }
-            if (!confirm(`Pagar a fatura do ${cartao.nome} de ${formatarMoeda(total)}?\n\nEsse valor vai entrar como despesa paga hoje e baixar do seu saldo.`)) return;
+            const texto = document.getElementById('pagar-fatura-texto');
+            const btn = document.getElementById('btn-confirmar-pagar-fatura');
+            if (total <= 0) {
+                faturaPendentePagamento = null;
+                texto.innerHTML = `Não há fatura para pagar neste mês no <strong>${cartao.nome}</strong>.`;
+                btn.style.display = 'none';
+            } else {
+                faturaPendentePagamento = { cartao, gastosMes, total };
+                texto.innerHTML = `Pagar a fatura do <strong>${cartao.nome}</strong> de <strong>${formatarMoeda(total)}</strong>?<br><br>Esse valor entra como despesa paga hoje e baixa do seu saldo.`;
+                btn.style.display = '';
+            }
+            document.getElementById('modal-pagar-fatura').classList.add('active');
+        }
+        function confirmarPagarFatura() {
+            if (!faturaPendentePagamento) { fecharModal('modal-pagar-fatura'); return; }
+            const { cartao, gastosMes, total } = faturaPendentePagamento;
             const hoje = new Date();
-            const dataHoje = hoje.toISOString().slice(0, 10);
-            const horaAtual = hoje.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-            lancamentos.push({ id: Date.now(), descricao: `Fatura ${cartao.nome}`, valor: total, data: dataHoje, hora: horaAtual, categoria: 'Cartão de crédito', tipo: 'Despesa', status: 'Pago' });
-            // Fatura paga zera os gastos daquele mês no cartão.
+            lancamentos.push({ id: Date.now(), descricao: `Fatura ${cartao.nome}`, valor: total, data: hoje.toISOString().slice(0,10), hora: hoje.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}), categoria: 'Cartão de crédito', tipo: 'Despesa', status: 'Pago' });
             const idsPagos = new Set(gastosMes.map(g => g.id));
             gastosCartoes = gastosCartoes.filter(g => !idsPagos.has(g.id));
+            faturaPendentePagamento = null;
             salvarBancoLocal();
+            fecharModal('modal-pagar-fatura');
             renderizarCartoesPagina();
             atualizarInterface();
             renderizarBalancoAnual();
-            alert(`Fatura do ${cartao.nome} paga: ${formatarMoeda(total)} lançado como despesa e baixado do saldo.`);
         }
 
         function abrirModalGastoCartaoEspecifico(cartaoId) {
