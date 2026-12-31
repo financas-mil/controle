@@ -3787,8 +3787,9 @@
         function fecharDropdown() { document.getElementById('menu-usuario-dropdown').classList.remove('active'); }
 
         async function fazerLogoutReal() {
-            await sincronizarNuvem();
-            await supabaseClient.auth.signOut();
+            // Sair rápido: não espera a sincronização travar a tela.
+            try { await Promise.race([sincronizarNuvem(), new Promise(r => setTimeout(r, 1200))]); } catch(e) {}
+            try { await Promise.race([supabaseClient.auth.signOut(), new Promise(r => setTimeout(r, 1200))]); } catch(e) {}
             sessionStorage.removeItem('financas_mil_auth');
             localStorage.removeItem('financas_mil_senha_login');
             window.location.href = "index.html";
