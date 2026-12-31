@@ -2412,7 +2412,11 @@
             gastosCartoes = gastosCartoes.filter(g => !idsPagos.has(g.id));
             faturaPendentePagamento = null;
             salvarBancoLocal();
-            fecharModal('modal-pagar-fatura');
+            // Mensagem de sucesso no padrão do sistema
+            document.getElementById('pagar-fatura-texto').innerHTML = `Fatura do <strong>${cartao.nome}</strong> paga: <strong>${formatarMoeda(total)}</strong> lançado como despesa e baixado do saldo.`;
+            const btnOk = document.getElementById('btn-confirmar-pagar-fatura');
+            btnOk.textContent = 'Entendi';
+            btnOk.onclick = function(){ fecharModal('modal-pagar-fatura'); btnOk.textContent = 'Pagar fatura'; btnOk.onclick = confirmarPagarFatura; };
             renderizarCartoesPagina();
             atualizarInterface();
             renderizarBalancoAnual();
