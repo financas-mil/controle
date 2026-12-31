@@ -2382,6 +2382,9 @@
             const dataHoje = hoje.toISOString().slice(0, 10);
             const horaAtual = hoje.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
             lancamentos.push({ id: Date.now(), descricao: `Fatura ${cartao.nome}`, valor: total, data: dataHoje, hora: horaAtual, categoria: 'Cartão de crédito', tipo: 'Despesa', status: 'Pago' });
+            // Fatura paga zera os gastos daquele mês no cartão.
+            const idsPagos = new Set(gastosMes.map(g => g.id));
+            gastosCartoes = gastosCartoes.filter(g => !idsPagos.has(g.id));
             salvarBancoLocal();
             renderizarCartoesPagina();
             atualizarInterface();
