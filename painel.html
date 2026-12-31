@@ -1424,6 +1424,20 @@
                     <input type="email" class="modal-input" id="cfg-email">
                 </div>
             </div>
+            <div class="modal-form-group">
+                <label>Nova senha <span style="font-weight:500;color:var(--text-secondary);">(deixe em branco para não mudar)</span></label>
+                <div class="modal-input-wrapper" style="margin-top: 6px;">
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    <input type="password" class="modal-input" id="cfg-nova-senha" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+                </div>
+            </div>
+            <div class="modal-form-group">
+                <label>Confirmar nova senha</label>
+                <div class="modal-input-wrapper" style="margin-top: 6px;">
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    <input type="password" class="modal-input" id="cfg-confirmar-senha" autocomplete="new-password" placeholder="Repita a nova senha">
+                </div>
+            </div>
             <button type="button" class="btn-modal-submit" onclick="salvarConfiguracoesUsuario()" style="margin-top: 8px;"><i class="fa-solid fa-check"></i> Salvar alterações</button>
         </div>
     </div>
@@ -3357,6 +3371,17 @@
         }
 
         async function salvarConfiguracoesUsuario() {
+            const novaSenha = document.getElementById('cfg-nova-senha').value;
+            const confirmarSenha = document.getElementById('cfg-confirmar-senha').value;
+            if (novaSenha || confirmarSenha) {
+                if (novaSenha.length < 6) { alert('A nova senha precisa ter pelo menos 6 caracteres.'); return; }
+                if (novaSenha !== confirmarSenha) { alert('As senhas não conferem. Confira e tente de novo.'); return; }
+                const { error: erroSenha } = await supabaseClient.auth.updateUser({ password: novaSenha });
+                if (erroSenha) { alert('Não consegui mudar a senha: ' + erroSenha.message); return; }
+                document.getElementById('cfg-nova-senha').value = '';
+                document.getElementById('cfg-confirmar-senha').value = '';
+                alert('Senha alterada com sucesso! Use a nova senha no próximo acesso.');
+            }
             perfilAtual.nome = document.getElementById('cfg-nome').value;
             perfilAtual.email = document.getElementById('cfg-email').value;
             perfilAtual.foto = fotoPerfilTemp || '';
