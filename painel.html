@@ -3248,6 +3248,15 @@
                 }
             });
 
+            // Fi avisa contas pendentes perto de vencer (ou vencidas)
+            lancamentos.forEach(l => {
+                if (l.tipo !== 'Despesa' || l.status !== 'Pendente' || !l.data) return;
+                const dt = new Date(l.data + 'T00:00:00');
+                const diff = Math.round((dt - new Date(hoje.getFullYear(), hoje.getMonth(), diaHoje)) / 86400000);
+                if (diff < 0) alertas.push(`💙 A Fi avisa: <strong>${l.descricao}</strong> de ${formatarMoeda(l.valor)} venceu há ${Math.abs(diff)} dia(s)!`);
+                else if (diff <= 3) alertas.push(`💙 A Fi avisa: <strong>${l.descricao}</strong> de ${formatarMoeda(l.valor)} vence ${diff === 0 ? 'HOJE' : 'em ' + diff + ' dia(s)'}!`);
+            });
+
             const containerAlerta = document.getElementById('container-alerta-vencimento');
             if (alertas.length > 0) {
                 containerAlerta.innerHTML = `
