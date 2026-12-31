@@ -2347,6 +2347,7 @@
                             <span>Últimos Lançamentos</span>
                             <div class="cartao-botoes-acao">
                                 <button class="btn-mini-acao" onclick="abrirModalGastoCartaoEspecifico(${c.id})"><i class="fa-solid fa-plus"></i> Novo Gasto</button>
+                                <button class="btn-mini-acao" onclick="pagarFaturaCartao(${c.id})" style="background:linear-gradient(135deg,#059669,#10b981);color:#fff;border:none;"><i class="fa-solid fa-check"></i> Pagar fatura</button>
                             </div>
                         </div>
                         <div style="margin-top: 6px;">
@@ -2364,6 +2365,28 @@
                 grid.appendChild(wrapper);
             });
             container.appendChild(grid);
+        }
+
+
+        function pagarFaturaCartao(cartaoId) {
+            const cartao = cartoes.find(c => c.id === cartaoId);
+            if (!cartao) return;
+            const gastosMes = gastosCartoes.filter(g => {
+                const dt = new Date(g.data + 'T00:00:00');
+                return g.cartaoId === cartaoId && dt.getMonth() === mesCartaoExibicao && dt.getFullYear() === anoCartaoExibicao;
+            });
+            const total = gastosMes.reduce((acc, g) => acc + g.valor, 0);
+            if (total <= 0) { alert('Não há fatura para pagar neste mês.'); return; }
+            if (!confirm(`Pagar a fatura do ${cartao.nome} de ${formatarMoeda(total)}?\n\nEsse valor vai entrar como despesa paga hoje e baixar do seu saldo.`)) return;
+            const hoje = new Date();
+            const dataHoje = hoje.toISOString().slice(0, 10);
+            const horaAtual = hoje.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            lancamentos.push({ id: Date.now(), descricao: `Fatura ${cartao.nome}`, valor: total, data: dataHoje, hora: horaAtual, categoria: 'Cartão de crédito', tipo: 'Despesa', status: 'Pago' });
+            salvarBancoLocal();
+            renderizarCartoesPagina();
+            atualizarInterface();
+            renderizarBalancoAnual();
+            alert(`Fatura do ${cartao.nome} paga: ${formatarMoeda(total)} lançado como despesa e baixado do saldo.`);
         }
 
         function abrirModalGastoCartaoEspecifico(cartaoId) {
