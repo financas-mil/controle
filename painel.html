@@ -212,7 +212,7 @@
 
         .user-profile-wrapper { position: relative; display: inline-block; flex-shrink: 0; }
         .user-avatar {
-            width: 40px; height: 40px; background: linear-gradient(135deg, var(--azul-marca), #0ea5e9); color: #ffffff;
+            width: 40px; height: 40px; background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #ffffff;
             border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px;
             cursor: pointer; border: 2px solid #bae6fd; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25); transition: all 0.2s; user-select: none;
             background-size: cover; background-position: center; overflow: hidden;
@@ -1405,7 +1405,7 @@
             <div class="modal-form-group">
                 <label>Foto de Perfil</label>
                 <div style="display: flex; align-items: center; gap: 12px; margin-top: 6px;">
-                    <div id="cfg-foto-preview" style="width: 46px; height: 46px; border-radius: 50%; background-color: var(--gray-soft); background-size: cover; background-position: center; border: 2px solid var(--sidebar-border); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--text-main); flex-shrink: 0;">CC</div>
+                    <div id="cfg-foto-preview" style="width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, #0284c7, #0ea5e9); background-size: cover; background-position: center; border: 2px solid #bae6fd; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #ffffff; flex-shrink: 0;">CC</div>
                     <input type="file" id="cfg-foto" class="modal-input" accept="image/*" style="padding: 8px 12px; font-size: 12px;" onchange="carregarPreviewFoto(event)">
                     <button type="button" onclick="removerFotoPerfil()" style="background:transparent;border:1px solid var(--sidebar-border);color:var(--text-secondary);border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">Remover foto</button>
                 </div>
@@ -3343,7 +3343,7 @@
         function removerFotoPerfil() {
             fotoPerfilTemp = '';
             const prev = document.getElementById('cfg-foto-preview');
-            prev.style.backgroundImage = 'none'; prev.innerText = 'CC';
+            prev.style.backgroundImage = ''; prev.innerText = 'CC';
             document.getElementById('cfg-foto').value = '';
         }
 
@@ -3351,7 +3351,7 @@
             fotoPerfilTemp = perfilAtual.foto || '';
             const prev = document.getElementById('cfg-foto-preview');
             if (fotoPerfilTemp) { prev.style.backgroundImage = `url('${fotoPerfilTemp}')`; prev.innerText = ''; }
-            else { prev.style.backgroundImage = 'none'; prev.innerText = 'CC'; }
+            else { prev.style.backgroundImage = ''; prev.innerText = 'CC'; }
             document.getElementById('modal-configuracoes').classList.add('active');
             fecharDropdown();
         }
@@ -3385,7 +3385,7 @@
             const iniciais = nomeSalvo.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
             const avatarEl = document.getElementById('avatar-gatilho');
             if (fotoSalva) { avatarEl.style.backgroundImage = `url('${fotoSalva}')`; avatarEl.innerText = ''; }
-            else { avatarEl.innerText = iniciais || 'US'; avatarEl.style.backgroundImage = 'none'; }
+            else { avatarEl.innerText = iniciais || 'US'; avatarEl.style.backgroundImage = ''; }
         }
 
         function abrirModalGraficos() {
