@@ -788,7 +788,7 @@
                         <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
                             <div class="btn-exportar-grupo">
                                 <button type="button" class="btn-export" onclick="exportarCSV()"><i class="fa-solid fa-file-csv"></i> Excel</button>
-                                <button type="button" class="btn-export" onclick="window.print()"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+                                <button type="button" class="btn-export" onclick="exportarPDF()"><i class="fa-solid fa-file-pdf"></i> PDF</button>
                             </div>
                             <select id="filtro-tabela" class="select-filter" onchange="atualizarInterface()">
                                 <option value="Todos">Todos Lançamentos</option>
@@ -3786,6 +3786,14 @@
             link.href = URL.createObjectURL(blob);
             link.download = "extrato_financas_mil.csv";
             link.click();
+        }
+
+
+        function exportarPDF() {
+            const linhas = lancamentos.map(l => `<tr><td>${l.data}</td><td>${l.descricao}</td><td>${l.categoria}</td><td>${l.tipo}</td><td>${formatarMoeda(l.valor)}</td><td>${l.status || 'Pago'}</td></tr>`).join('');
+            const janela = window.open('', '_blank');
+            janela.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Extrato Finanças MIL</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#111}h1{color:#0284c7;font-size:20px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border-bottom:1px solid #ddd;padding:7px;text-align:left}th{background:#e0f2fe}</style></head><body><h1>💙 Finanças MIL — Extrato de Lançamentos</h1><table><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th><th>Status</th></tr>${linhas || '<tr><td colspan="6">Nenhum lançamento.</td></tr>'}</table><script>setTimeout(()=>window.print(),400)<\/script></body></html>`);
+            janela.document.close();
         }
 
         function alternarTemaSistema(checkbox) {
