@@ -206,6 +206,20 @@
           .lateral-bemvindo ul,.lateral-preco{display:none}
           .lateral-fi{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #38bdf8;flex-shrink:0}
         }
+
+        @media(min-width:900px){
+          body{padding:0 0 54px;align-items:stretch}
+          .lateral-bemvindo{width:50vw;max-width:none;height:calc(100dvh - 54px);border:0;border-radius:0;padding:48px 56px;background:radial-gradient(circle at 85% 78%,rgba(56,189,248,.35),transparent 34%),linear-gradient(105deg,#0a2a6b 0%,#075985 52%,#0b1326 100%)}
+          .lateral-bemvindo::after{content:'';position:absolute;right:36px;bottom:110px;width:230px;height:150px;opacity:.55;background:linear-gradient(to top,#0ea5e9 0 38%,transparent 38%) 0 100%/34px 100% no-repeat,linear-gradient(to top,#38bdf8 0 55%,transparent 55%) 48px 100%/34px 100% no-repeat,linear-gradient(to top,#0284c7 0 72%,transparent 72%) 96px 100%/34px 100% no-repeat,linear-gradient(to top,#7dd3fc 0 92%,transparent 92%) 144px 100%/34px 100% no-repeat;pointer-events:none}
+          .lateral-bemvindo>*{position:relative;z-index:1}
+          .lateral-fi{width:96px;height:96px;border:3px solid #38bdf8;box-shadow:0 0 0 6px rgba(56,189,248,.18),0 0 34px rgba(56,189,248,.55)}
+          .lateral-bemvindo h1{font-size:46px;max-width:460px}
+          .login-card.active{width:50vw;max-width:none;height:calc(100dvh - 54px);border:0;border-radius:0;padding:48px 7vw;background:radial-gradient(circle at 90% 12%,rgba(124,58,237,.28),transparent 36%),linear-gradient(100deg,#0b1326,#0a1024 60%,#111133)}
+          .login-card.active .login-header-logo{justify-content:center}
+          .login-card.active .login-subtitle{font-size:15px}
+        }
+        .ambiente-seguro{display:none;text-align:center;color:#94a3b8;font-size:12.5px;margin-top:22px}
+        @media(min-width:900px){.ambiente-seguro{display:block}}
 </style>
 </head>
 <body>
@@ -261,8 +275,9 @@
         <button type="button" class="btn-login-submit" onclick="realizarLogin()">Entrar</button>
 
         <div class="login-footer-text">
-            Não possui uma conta? <span class="login-link" onclick="alternarTelaLogin('card-cadastro')">Criar conta</span>
+            Não possui uma conta? <span class="login-link" onclick="alternarTelaLogin('card-cadastro')">Criar conta grátis</span>
         </div>
+        <div class="ambiente-seguro"><i class="fa-solid fa-shield-halved"></i> Ambiente seguro e criptografado</div>
     </div>
 
     <!-- 2. TELA DE CADASTRO -->
