@@ -198,13 +198,13 @@
           .lateral-preco{margin-top:24px;background:rgba(255,255,255,.1);border-radius:14px;padding:12px 16px;font-weight:700;color:#fff}
         }
         @media(max-width:899px){
-          .lateral-bemvindo{display:block;width:100%;max-width:440px;background:linear-gradient(135deg,#0284c7,#0b1326);border:1px solid rgba(56,189,248,.45);border-bottom:0;border-radius:24px 24px 0 0;padding:20px 22px 6px;color:#e0f2fe;position:relative;z-index:10;text-align:center}
-          body{flex-direction:column}
-          .login-card{border-radius:0 0 24px 24px}
-          .lateral-bemvindo h1{font-size:24px;color:#fff;margin:8px 0 4px}
-          .lateral-bemvindo p{color:#bae6fd;font-size:13px;margin-bottom:8px}
+          body{flex-direction:column;justify-content:flex-start;padding-top:calc(env(safe-area-inset-top) + 10px)}
+          .lateral-bemvindo{display:flex;align-items:center;gap:12px;width:100%;max-width:440px;background:linear-gradient(135deg,#0284c7,#0b1326);border:1px solid rgba(56,189,248,.45);border-bottom:0;border-radius:20px 20px 0 0;padding:14px 18px;color:#e0f2fe;position:relative;z-index:10;text-align:left}
+          .login-card{border-radius:0 0 20px 20px;max-height:none}
+          .lateral-bemvindo h1{font-size:19px;line-height:1.2;color:#fff;margin:0}
+          .lateral-bemvindo p{display:none}
           .lateral-bemvindo ul,.lateral-preco{display:none}
-          .lateral-fi{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #38bdf8}
+          .lateral-fi{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #38bdf8;flex-shrink:0}
         }
 </style>
 </head>
