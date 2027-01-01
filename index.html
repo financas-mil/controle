@@ -183,7 +183,30 @@
             .login-card { padding: 28px 20px; border-radius: 20px; }
             .login-header-logo .logo-premium-text { font-size: 23px; }
         }
-    </style>
+    
+        .lateral-bemvindo{display:none}
+        @media(min-width:900px){
+          body{gap:0}
+          .lateral-bemvindo{display:flex;flex-direction:column;justify-content:center;width:420px;max-width:44vw;align-self:stretch;max-height:calc(100dvh - 32px);background:linear-gradient(160deg,#0284c7,#0b1326 75%);border:1px solid rgba(56,189,248,.45);border-right:0;border-radius:24px 0 0 24px;padding:38px 34px;color:#e0f2fe;position:relative;z-index:10}
+          .login-card{border-radius:0 24px 24px 0;max-width:460px}
+          .lateral-bemvindo h1{font-size:34px;line-height:1.15;color:#fff;margin:14px 0 10px}
+          .lateral-bemvindo p{color:#bae6fd;line-height:1.5;margin-bottom:22px}
+          .lateral-bemvindo ul{list-style:none;display:grid;gap:14px;font-size:15px}
+          .lateral-bemvindo li{display:flex;gap:10px;align-items:center}
+          .lateral-bemvindo li i{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;color:#7dd3fc;flex-shrink:0}
+          .lateral-fi{width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid #38bdf8}
+          .lateral-preco{margin-top:24px;background:rgba(255,255,255,.1);border-radius:14px;padding:12px 16px;font-weight:700;color:#fff}
+        }
+        @media(max-width:899px){
+          .lateral-bemvindo{display:block;width:100%;max-width:440px;background:linear-gradient(135deg,#0284c7,#0b1326);border:1px solid rgba(56,189,248,.45);border-bottom:0;border-radius:24px 24px 0 0;padding:20px 22px 6px;color:#e0f2fe;position:relative;z-index:10;text-align:center}
+          body{flex-direction:column}
+          .login-card{border-radius:0 0 24px 24px}
+          .lateral-bemvindo h1{font-size:24px;color:#fff;margin:8px 0 4px}
+          .lateral-bemvindo p{color:#bae6fd;font-size:13px;margin-bottom:8px}
+          .lateral-bemvindo ul,.lateral-preco{display:none}
+          .lateral-fi{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #38bdf8}
+        }
+</style>
 </head>
 <body>
 
@@ -191,6 +214,18 @@
     <div class="ambient-orb orb-1"></div>
     <div class="ambient-orb orb-2"></div>
 
+    <aside class="lateral-bemvindo">
+        <img class="lateral-fi" src="fi-avatar.png" alt="Fi, assistente do Finanças MIL">
+        <h1>Seja bem-vindo ao Finanças MIL</h1>
+        <p>Assuma o controle do seu dinheiro e saia do vermelho para o azul, sem planilha.</p>
+        <ul>
+            <li><i class="fa-solid fa-wallet"></i> Saldo, despesas e receitas sob controle</li>
+            <li><i class="fa-solid fa-credit-card"></i> Cartões, faturas e dívidas organizados</li>
+            <li><i class="fa-solid fa-mobile-screen"></i> No celular e no computador, sincronizado</li>
+            <li><i class="fa-solid fa-shield-halved"></i> Seus dados protegidos, só você acessa</li>
+        </ul>
+        <div class="lateral-preco">🎁 Teste grátis por 7 dias · Depois, R$ 46,90 uma única vez, acesso vitalício</div>
+    </aside>
     <!-- 1. TELA DE LOGIN -->
     <div id="card-login" class="login-card">
         <div class="login-header-logo">
